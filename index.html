@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:35 · Фото — оправен таван (сива снимка)</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:50 · Фото — „както е в 3D“ точно като 3D</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2676,10 +2676,11 @@ function photoInside(c){ /* „както е в 3D“ — ако камерат�
   const M=1/1000,p=P.room.pts.map(([x,y])=>[x*M,y*M]),rh=(P.room.h||2600)*M,inP=(x,z)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[e,f]=p[j];if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)o=!o}return o},
     dE=(x,z)=>{let m=1e9;for(let i=0;i<p.length;i++){const[a,b]=p[i],[e,f]=p[(i+1)%p.length],dx=e-a,dy=f-b,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dy)/L));m=Math.min(m,Math.hypot(x-a-t*dx,z-b-t*dy))}return m},ok=(x,y,z)=>inP(x,z)&&dE(x,z)>0.25&&y>0.3&&y<rh-0.15;
   const q=c.position;if(ok(q.x,q.y,q.z))return c;const d=new THREE.Vector3();c.getWorldDirection(d);
-  for(let t=0.05;t<40;t+=0.05){const x=q.x+d.x*t,y=q.y+d.y*t,z=q.z+d.z*t;if(ok(x,y,z)){c.position.set(x+d.x*0.15,y+d.y*0.15,z+d.z*0.15);if(c.fov<62){c.fov=Math.min(70,c.fov+18);c.updateProjectionMatrix()}c.updateMatrixWorld(true);c._in=true;return c}}
+  for(let t=0.05;t<40;t+=0.05){const x=q.x+d.x*t,y=q.y+d.y*t,z=q.z+d.z*t;if(ok(x,y,z)){const tg=(typeof controls!=='undefined'&&controls.target)?controls.target:q.clone().add(d.clone().multiplyScalar(t+2)),D0=q.distanceTo(tg);c.position.set(x+d.x*0.15,y+d.y*0.15,z+d.z*0.15);const D1=Math.max(0.3,c.position.distanceTo(tg));
+    c.fov=Math.min(88,2*Math.atan(Math.tan(c.fov*Math.PI/360)*D0/D1)*180/Math.PI);c.updateProjectionMatrix();c.updateMatrixWorld(true);c._in=true;return c} /* влиза в стаята, а обективът се разширява — кадърът остава колкото в 3D */}
   return c}
 function photoCam(aspect){ /* кадър за снимката — от стаята, на височина на очите, кухнята пълни кадъра */
-  const v=$('#phV')?.value||'kit',c=camera.clone();c.aspect=aspect;c.updateProjectionMatrix();if(v==='cur'||!P.cabinets.length)return photoInside(c);
+  const v=$('#phV')?.value||'kit',c=camera.clone();c.aspect=aspect;c.updateProjectionMatrix();if(v==='cur'||!P.cabinets.length)return c; /* „както е в 3D“ — точно същият кадър */
   const M=1/1000,N=P.room.pts.length,sum=new Array(N).fill(0);for(const k of P.cabinets)if(!isAcc(k)&&k.wall!=null&&k.wall<N)sum[k.wall]+=+k.W||0;
   const wi=sum.indexOf(Math.max(...sum));if(!(sum[wi]>0))return c;const w=wallInfo(wi),ks=P.cabinets.filter(k=>!isAcc(k)&&k.wall===wi);
   const s0=Math.min(...ks.map(k=>+k.off||0)),s1=Math.max(...ks.map(k=>(+k.off||0)+(+k.W||0))),top=Math.max(...ks.map(k=>(+k.H||0)+(+k.over||0))),dep=Math.max(...ks.map(k=>+k.D||0));
