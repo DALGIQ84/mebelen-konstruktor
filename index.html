@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:20 · Фото — отпред цялата кухня, контраст</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:35 · Фото — оправен таван (сива снимка)</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2708,7 +2708,7 @@ async function photoHD(){ /* истински фото-рендер: лъчит�
       else{const mm=new THREE.Mesh(o.geometry.clone(),cm(o.material,ud));mm.matrixAutoUpdate=false;mm.matrix.copy(o.matrixWorld);grp.add(mm)}});
     const M=1/1000,rb=roomBox(),cx=(rb[0]+rb[1])/2*M,cz=(rb[2]+rb[3])/2*M,rh=P.room.h*M,rw=(rb[1]-rb[0])*M,rd=(rb[3]-rb[2])*M;
     const lights=[{p:[cx,rh-0.02,cz],t:[cx,0,cz],w:Math.max(.6,rw*.45),h:Math.max(.6,rd*.45),i:warm?4.5:5}]; // таванна светлина
-    if(pcam._in){const p=P.room.pts,sh=new THREE.Shape(p.map(([x,y])=>new THREE.Vector2(x*M,y*M))),cg=new THREE.ShapeGeometry(sh);cg.rotateX(Math.PI/2);const cl=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0xf4f2ee,roughness:.95,side:THREE.DoubleSide}));cl.position.y=rh+0.001;cl.updateMatrix();cl.matrixAutoUpdate=false;cl.userData={keepR:1};grp.add(cl)} /* таван на стаята — камерата е вътре */
+    if(pcam._in){const p=P.room.pts,sh=new THREE.Shape(p.map(([x,y])=>new THREE.Vector2(x*M,y*M))),cg=new THREE.BufferGeometry().copy(new THREE.ShapeGeometry(sh));cg.rotateX(Math.PI/2); /* обикновена геометрия — иначе при запис завъртането се губи */const cl=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:0xf4f2ee,roughness:.95,side:THREE.DoubleSide}));cl.position.y=rh+0.001;cl.updateMatrix();cl.matrixAutoUpdate=false;cl.userData={keepR:1};grp.add(cl)} /* таван на стаята — камерата е вътре */
     if($('#phLed')?.checked){const ups=new Set(P.cabinets.filter(k=>k.upper&&!isAcc(k)).map(k=>k.id)),lm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5});lm.userData={keepR:1,emit:warm?'#ffc98a':'#ffe2b8',emitI:warm?30:26};
       const gs=new Map();world.traverse(o=>{if(o.isMesh&&ups.has(o.userData.cab)&&o.parent&&!gs.has(o.userData.cab))gs.set(o.userData.cab,o.parent)});
       const bx=new Map([...gs].map(([id,o])=>[id,new THREE.Box3().setFromObject(o)]));
