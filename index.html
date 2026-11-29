@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 00:05 · Фото — LED без зърна, изглаждане</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 00:40 · Вътрешно чекмедже в чекмеджето</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1742,9 +1742,11 @@ function buildDrawers(k,{S,T,tF,W,H,c,Dk,bIn,Wi,add,warn,parts},ov){ // ov: че
         add('Гръб чекм.',Wi-sl.bkW,sl.bkH,k.mx,[1,0,0,0],[(W-(Wi-sl.bkW))/2,(W+(Wi-sl.bkW))/2,y0,y0+bt,zb+bt,zb+bt+sl.bkH],'drawer');
         for(const x of[x0-13,x0+bw])parts_hw(add,'Метална страница',[x,x+13,y0,Dk-2,zb,zb+sl.sideH]);
       }else{
-        const BH=bhSet(i)?+k.bh[i]:bhDef(h);if(BH>h-5)warn.push(`Кутия ${i+1} е по-висока от челото си.`);
+        const BH0=bhSet(i)?+k.bh[i]:bhDef(h);if(BH0>h-5)warn.push(`Кутия ${i+1} е по-висока от челото си.`);
+        const nIn=ov?0:Math.min(2,Math.max(0,+(k.inA&&k.inA[i])||0)),ihB=Math.max(40,+k.inH||70),ifh=ihB+15,IG=10,BH=nIn?BH0-nIn*(ifh+IG):BH0; /* вътрешни чекмеджета отгоре: вътрешната кутия + чело 15 мм под нея (хват); главната кутия става по-ниска */
+        if(nIn&&BH<60)warn.push(`Чекмедже ${i+1}: няма място за ${nIn} вътрешни — главната кутия става ${Math.round(BH)} мм.`);
         const BW=Wi-sl.clear,BL=NL-(+sl.lenDed||0),x0=(W-BW)/2,x1=x0+BW,y0=Dk-BL;
-        const under=sl.bottom!=='groove',zb=Math.min(Math.max(c+T+5,z0+(h-BH)/2-(under?bB:0)),zTop-BH-bB),zs=under?zb+bB:zb;if(ov&&zs+BH>zTop)warn.push('Кутията на чекмеджето не влиза под делителя — намали височината ѝ.');
+        const under=sl.bottom!=='groove',zb=Math.min(Math.max(c+T+5,z0+(h-BH0)/2-(under?bB:0)),zTop-BH0-bB), /* мястото е за цялата височина — с вътрешните */zs=under?zb+bB:zb;if(ov&&zs+BH>zTop)warn.push('Кутията на чекмеджето не влиза под делителя — намали височината ѝ.');
         add('Страница чекм.',BL,BH,k.mx,[1,0,0,0],[x0,x0+bt,y0,Dk,zs,zs+BH],'drawer');parts.at(-1).slL=BL+(+sl.lenDed||0);
         add('Страница чекм.',BL,BH,k.mx,[1,0,0,0],[x1-bt,x1,y0,Dk,zs,zs+BH],'drawer');parts.at(-1).slL=BL+(+sl.lenDed||0);
         const rz=sl.bottom==='groove'?+(sl.fbRaise??(sl.kind==='under'?10:0))||0:0,fbD=sl.bottom==='groove'?rz+bB:0; // предна/задна стъпват върху дъното
@@ -1754,6 +1756,16 @@ function buildDrawers(k,{S,T,tF,W,H,c,Dk,bIn,Wi,add,warn,parts},ov){ // ov: че
         if(under)add('Дъно чекм.',BW-bd,BL-bd,k.mxb,[0,0,0,0],[x0+bd/2,x1-bd/2,y0+bd/2,Dk-bd/2,zb,zb+bB],'drawer');
         else{const wa=+(sl.botWAdd??20),ld=+(sl.botLenDed??5),bw=BW-2*bt+wa,bl=BL-ld,bx=(x0+x1-bw)/2,by=(y0+Dk-bl)/2; // дъно в канал: по-голямо от предна/задна, по-малко от страниците
           add('Дъно чекм.',bw,bl,k.mxb,[0,0,0,0],[bx,bx+bw,by,by+bl,zs+rz,zs+rz+bB],'drawer')}
+        if(nIn){const tC=+mat(k.mc).t,yFi=Dk+S.doorGap-2-tC,NLi=[...lens].reverse().find(x=>x<=NL-(Dk-yFi))||0; /* вътрешното чело — 2 мм зад голямото; водачът — по-къс с толкова */
+          if(!NLi)warn.push(`Чекмедже ${i+1}: няма по-къс водач за вътрешното чекмедже.`);
+          for(let j=0;j<nIn&&NLi;j++){const fz0=zs+BH+IG+j*(ifh+IG),bz=fz0+15,BLi=NLi-(+sl.lenDed||0),y0i=yFi-BLi,bh=ihB;
+            add('Чело вътр. чекм.',ifh,Wi-4,k.mc,[1,1,1,1],[S.fuga/2+(W-Wi)/2+2-S.fuga/2,W-(W-Wi)/2-2,yFi,yFi+tC,fz0,fz0+ifh],'drawer');
+            const bzs=under?bz+bB:bz;
+            add('Страница вътр. чекм.',BLi,bh,k.mx,[1,0,0,0],[x0,x0+bt,y0i,yFi,bzs,bzs+bh],'drawer');parts.at(-1).slL=NLi;
+            add('Страница вътр. чекм.',BLi,bh,k.mx,[1,0,0,0],[x1-bt,x1,y0i,yFi,bzs,bzs+bh],'drawer');parts.at(-1).slL=NLi;
+            add('Предна/задна вътр. чекм.',BW-2*bt,bh-fbD,k.mx,[1,0,0,0],[x0+bt,x1-bt,yFi-bt,yFi,bzs+fbD,bzs+bh],'drawer');add('Предна/задна вътр. чекм.',BW-2*bt,bh-fbD,k.mx,[1,0,0,0],[x0+bt,x1-bt,y0i,y0i+bt,bzs+fbD,bzs+bh],'drawer');
+            if(under)add('Дъно вътр. чекм.',BW-bd,BLi-bd,k.mxb,[0,0,0,0],[x0+bd/2,x1-bd/2,y0i+bd/2,yFi-bd/2,bz,bz+bB],'drawer');
+            else{const wa=+(sl.botWAdd??20),ld=+(sl.botLenDed??5),bw=BW-2*bt+wa,bl=BLi-ld,bx=(x0+x1-bw)/2,by=(y0i+yFi-bl)/2;add('Дъно вътр. чекм.',bw,bl,k.mxb,[0,0,0,0],[bx,bx+bw,by,by+bl,bzs+rz,bzs+rz+bB],'drawer')}}}
       }
     }
     z1=z0-(gl&&gg?(gg[i]||0):S.fuga);
@@ -1802,7 +1814,7 @@ function buildNstand(k){const S=P.settings,parts=[],warn=[],add=(name,L,Wd,m,e,b
     else if(q.t==='door2'){const dw=Math.floor((W-2*fu)/2);add('Врата',hh,dw,k.mf,[1,1,1,1],[fu/2,fu/2+dw,yF,yF+tF,f0,f1],'door');parts.at(-1).hg='L';add('Врата',hh,dw,k.mf,[1,1,1,1],[W-fu/2-dw,W-fu/2,yF,yF+tF,f0,f1],'door');parts.at(-1).hg='R';nDoor+=2} // две врати — фуга и между тях
     else if(q.t==='fix'){const a0=i===sc.length-1?zb:f0,a1=a0+Math.floor((i===0&&lid?zt2:f1)-a0); /* без десети */add('Чело (неподвижно)',a1-a0,W,k.mf,[1,1,1,1],[0,W,yF,yF+tF,a0,a1],'door')} // ракла с капак — челото е неподвижно, на цялата ширина
     else if(q.t==='flap'){add(isChest(k)?'Клапа отпред':'Клапа',hh,W-fu,k.mf,[1,1,1,1],[fu/2,W-fu/2,yF,yF+tF,f0,f1],'door');warn.push(`${lb}Секция ${i+1}: падаща клапа — панти и механизъм (ограничител) за клапа.`)}
-    else if(q.t==='dr'){const iz=inner(i),cc=sc[i+1]&&sc[i+1].t==='dr'?zb:iz.lo,kk={...k,bh:[+q.bh>0?+q.bh:null],bhAll:0,nlA:null,nl:+q.nl>0?+q.nl:k.nl};const n0=parts.length;buildDrawers(kk,{S,T,tF,W,H,c:Math.max(iz.lo,cc)-T,Dk,bIn,Wi:li1-li0,add,warn,parts},{hs:[hh],z1:f1,zMax:sc[i-1]&&sc[i-1].t==='dr'?zt2:iz.hi});const dc=(li0+li1)/2-W/2;if(dc)for(const p of parts.slice(n0))if(p.kind==='drawer'){p.box[0]+=dc;p.box[1]+=dc}nDr++}})};
+    else if(q.t==='dr'){const iz=inner(i),cc=sc[i+1]&&sc[i+1].t==='dr'?zb:iz.lo,kk={...k,bh:[+q.bh>0?+q.bh:null],bhAll:0,nlA:null,inA:null,nl:+q.nl>0?+q.nl:k.nl};const n0=parts.length;buildDrawers(kk,{S,T,tF,W,H,c:Math.max(iz.lo,cc)-T,Dk,bIn,Wi:li1-li0,add,warn,parts},{hs:[hh],z1:f1,zMax:sc[i-1]&&sc[i-1].t==='dr'?zt2:iz.hi});const dc=(li0+li1)/2-W/2;if(dc)for(const p of parts.slice(n0))if(p.kind==='drawer'){p.box[0]+=dc;p.box[1]+=dc}nDr++}})};
   const cols=k.skrin&&Array.isArray(k.nsCols)&&k.nsCols.length>1?k.nsCols:null;
   if(!cols)fronts(k.skrin&&Array.isArray(k.nsCols)&&k.nsCols.length===1?nsSecsC(k,0):nsSecs(k),W,T,W-T,''); // скрин с 1 колона — секциите са в колоната
   else{const n=cols.length,fixW=cols.reduce((a,q)=>a+(+q.w>0?+q.w:0),0),nA=cols.filter(q=>!(+q.w>0)).length,aw=nA?(W-fixW)/nA:0;let ws=cols.map(q=>+q.w>0?+q.w:aw);if(!nA)ws[n-1]+=W-fixW; // ширината на колоната — по осите на делителите (празно = равно)
@@ -2058,8 +2070,9 @@ function renderEditor(){
       return `<label>Височина на кутията, мм<input id="f_bhAll" data-bh="all" type="number" step="1" placeholder="чело − ${sl.hOff}" value="${+k.bhAll>0?k.bhAll:''}"></label>`}
     if(t==='bh'){const sl=slideOf(k),fh=frontHeights(k),bs=i=>k.bh&&k.bh[i]!=null&&k.bh[i]!==''&&+k.bh[i]>0,ls=String(sl.lens).split(/[,; ]+/).map(Number).filter(x=>x>0),nc=Math.min(4,Math.max(1,k.dr|0));
       const nlRow=fh.hs.length>1?`<div class="full" style="grid-column:1/-1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Водач за всяко чекмедже (отгоре надолу)<div style="display:grid;grid-template-columns:repeat(${nc},1fr);gap:6px">${fh.hs.map((h,i)=>`<select data-nla="${i}" aria-label="Водач ${i+1}"><option value="0">общ ${+k.nl>0?k.nl:k._nl||''}</option>${ls.map(v=>`<option value="${v}" ${+(k.nlA&&k.nlA[i])===v?'selected':''}>${v} мм</option>`).join('')}</select>`).join('')}</div></div>`:'';
+      const inRow=sl.kind==='metal'?'':`<div class="full" style="grid-column:1/-1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Вътрешно чекмедже отгоре (отгоре надолу) — чело от корпуса, 2 мм зад голямото, 15 мм под кутията за хват<div style="display:grid;grid-template-columns:repeat(${Math.min(4,Math.max(1,fh.hs.length))},1fr) 110px;gap:6px">${fh.hs.map((h,i)=>`<select data-ina="${i}" aria-label="Вътрешни ${i+1}">${[0,1,2].map(v=>`<option value="${v}" ${(+(k.inA&&k.inA[i])||0)===v?'selected':''}>${v?v+' вътр.':'няма'}</option>`).join('')}</select>`).join('')}${(k.inA||[]).some(v=>+v>0)?`<input type="number" min="40" data-inh="1" value="${+k.inH||70}" title="Височина на вътрешната кутия, мм" placeholder="кутия 70">`:''}</div></div>`;
       if(sl.kind==='metal')return nlRow;
-      return nlRow+`<label>Височина на кутиите (за всички), мм<input id="f_bhAll" data-bh="all" type="number" step="1" placeholder="чело − ${sl.hOff}" value="${+k.bhAll>0?k.bhAll:''}"></label>
+      return nlRow+inRow+`<label>Височина на кутиите (за всички), мм<input id="f_bhAll" data-bh="all" type="number" step="1" placeholder="чело − ${sl.hOff}" value="${+k.bhAll>0?k.bhAll:''}"></label>
         <div class="full" style="grid-column:1/-1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">Отделно за всяко чекмедже (отгоре надолу), мм<div style="display:grid;grid-template-columns:repeat(${Math.min(4,Math.max(1,k.dr|0))},1fr);gap:6px">${fh.hs.map((h,i)=>`<input id="f_bh${i}" data-bh="${i}" type="number" step="1" placeholder="${fmt(+k.bhAll>0?+k.bhAll:Math.max(50,h-sl.hOff))}" value="${bs(i)?k.bh[i]:''}" aria-label="Кутия ${i+1}">`).join('')}</div><span>Празно поле взима общата височина, а ако и тя е празна — челото − ${sl.hOff} мм.</span></div>`}
     if(t==='idrs'){const L=idrList(k);return `<div class="full" style="grid-column:1/-1;display:flex;flex-direction:column;gap:5px"><div class="sub" style="margin:4px 0 0">${l}</div>
       <div style="display:grid;grid-template-columns:16px repeat(4,minmax(0,1fr)) 26px;gap:6px;font-size:11px;color:var(--muted)"><span></span><span>от дъното</span><span>чело</span><span>кутия</span><span>водач</span><span></span></div>
@@ -2147,6 +2160,8 @@ $('#ed').addEventListener('input',e=>{
   if(e.target.dataset.bh==='all'){const k=cab(sel);k.bhAll=e.target.value===''?0:+e.target.value;const sl=slideOf(k),fh=frontHeights(k);
     fh.hs.forEach((h,j)=>{const b=$('#f_bh'+j);if(b)b.placeholder=fmt(+k.bhAll>0?+k.bhAll:Math.max(50,h-sl.hOff))});P.example=false;changed(false);return}
   if(e.target.dataset.hbw!==undefined||e.target.dataset.hbh!==undefined){const k=cab(sel);if(!k)return;const w=e.target.dataset.hbw!==undefined,i=+(w?e.target.dataset.hbw:e.target.dataset.hbh),v=+e.target.value;k.hbSz=(k.hbSz||[]).slice();k.hbSz[i]={...(k.hbSz[i]||{}),[w?'w':'h']:v>0?v:0};P.example=false;edPending=true;changed(false);return} // размер на всяко поле на тапицираната табла
+  if(e.target.dataset.ina!==undefined){const k=cab(sel),i=+e.target.dataset.ina;k.inA=[...(k.inA||[])];k.inA[i]=+e.target.value||0;P.example=false;changed(true);return}
+  if(e.target.dataset.inh!==undefined){const k=cab(sel);k.inH=Math.max(40,+e.target.value||70);P.example=false;changed(false);return}
   if(e.target.dataset.nla!==undefined){const k=cab(sel),i=+e.target.dataset.nla;k.nlA=k.nlA||[];k.nlA[i]=+e.target.value>0?+e.target.value:null;P.example=false;changed(false);return}
   if(e.target.dataset.bh!==undefined){const k=cab(sel),i=+e.target.dataset.bh;k.bh=k.bh||[];const v=e.target.value;k.bh[i]=v===''?null:+v;P.example=false;changed(false);return}
   const f=e.target.dataset.f,k=cab(sel);if(!f||!k)return;
