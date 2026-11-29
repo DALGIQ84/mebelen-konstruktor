@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.27 · 09:30 · Заобляне на няколко детайла наведнъж</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 18:30 · Детайли 3D — витрината с профили под 45°</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -4037,6 +4037,7 @@ function ped3dBuild(k){const sc=P3.scene;while(sc.children.length){const o=sc.ch
     if(p.pl&&p.pl.length>2){g=new THREE.ExtrudeGeometry(shp(p.pl),{depth:h,bevelEnabled:false});rot=['x',Math.PI/2];pos=[0,b[5]*M,0]}
     else if(p.fp&&p.fp.length>2){g=new THREE.ExtrudeGeometry(shp(p.fp),{depth:d,bevelEnabled:false});pos=[0,0,b[2]*M]}
     else if(p.sp&&p.sp.length>2){g=new THREE.ExtrudeGeometry(shp(p.sp),{depth:w,bevelEnabled:false});rot=['y',-Math.PI/2];pos=[b[1]*M,0,0]}
+    else if(p.fr){const SX=p.fr.ax==='x';g=new THREE.ExtrudeGeometry(shp(miterPts(p.fr)),{depth:SX?w:d,bevelEnabled:false});if(SX){rot=['y',-Math.PI/2];pos=[b[1]*M,0,0]}else pos=[0,0,b[2]*M]} /* ал. профил на витрината — под 45°, както в голямото 3D */
     else g=new THREE.BoxGeometry(w,h,d);
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide}));
     m.position.set(...pos);if(rot)m.rotation[rot[0]]=rot[1];m.userData={key:p.key,col};
