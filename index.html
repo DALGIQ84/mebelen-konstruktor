@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 01:20 · Библиотека — таб „Механизми за вграждане“</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 02:00 · Механизми за вграждане — библиотека, шкаф, PDF</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -219,7 +219,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
       </section>
     </div>
 
-    <div class="col" id="paneMech" hidden><div class="panel"><div class="ph"><h2>Механизми за вграждане</h2></div><div id="mechBody" style="padding:10px 12px;font-size:13px;color:var(--muted)">Тук ще са механизмите за вграждане — предстои да се направи по описанието на Евгени.</div></div></div>
+    <div class="col" id="paneMech" hidden><div class="panel"><div class="ph"><h2>Механизми за вграждане</h2></div><div id="mechBody" style="padding:10px 12px;font-size:13px"></div></div></div>
     <div class="col" id="paneHw" hidden><div class="panel"><div class="ph"><h2>Обков</h2><span class="seg" id="hwSeg"><button data-hws="cab">Шкаф</button><button data-hws="room" class="on">Стая</button><button data-hws="proj">Проект</button></span></div><div id="hwBody" style="padding:8px 12px"></div></div></div>
     <div class="col" id="paneRoom" hidden>
       <section class="card">
@@ -1894,7 +1894,7 @@ function hingeN(h){const R=String(P.settings.hwHinge||'900:2;1600:3;2200:4;5').s
 const NOLEG=new Set(['dw','wardrobe','nstand','bed','hboard','wpanel','wshelf','top','splash','filler','raster','ubottom','plinthRun','endPanel','ceilFill']);
 function hwList(cabs){const S=P.settings,M=new Map(),C=id=>String(S['hwC_'+id]||'').trim();
   const put=(key,name,code,q,unit,k)=>{if(!(q>0))return;const r=M.get(key)||{key,name,code,q:0,unit,cabs:new Set()};r.q+=q;r.cabs.add(k.name||'');M.set(key,r)};
-  for(const k of cabs){if(isAcc?.(k))continue;let ps;try{ps=build(k).parts.filter(p=>!p.hidden&&p.box)}catch(e){continue}const nt=String(k.note||'').toLowerCase(),pushH=nt.includes('push панти'),pushD=nt.includes('push водачи'),noH=nt.includes('без дръжка')||!!k.gola,prof=nt.includes('дръжка профил');
+  for(const k of cabs){if(isAcc?.(k))continue;for(const m of k.mech||[])put('mech_'+(m.id||m.name),m.name+(m.mtype?' ('+m.mtype.toLowerCase()+')':''),m.code||'',+m.q||1,'бр.',k); /* механизми за вграждане */let ps;try{ps=build(k).parts.filter(p=>!p.hidden&&p.box)}catch(e){continue}const nt=String(k.note||'').toLowerCase(),pushH=nt.includes('push панти'),pushD=nt.includes('push водачи'),noH=nt.includes('без дръжка')||!!k.gola,prof=nt.includes('дръжка профил');
     const handle=(w,inner)=>{if(inner&&!k.wDrHdl)return;if(prof)put('handleP','Дръжка профил',C('handleP'),w/1000,'м',k);else if(!noH&&!(pushH&&!inner))put('handle','Дръжка',C('handle'),1,'бр.',k)};
     /* врати на панти */
     for(const d of ps.filter(p=>p.kind==='door'&&/хладилник/.test(p.name)))handle(d.box[1]-d.box[0]); /* вратата на хладилника — пантите са на уреда, дръжката се брои */
@@ -2010,7 +2010,7 @@ const FIELDS=[
   ['dr','Чекмеджета','int'],['slide','Водачи','slide'],['nl','Дължина на водачите','nl'],['dh','Височини на челата (отгоре надолу), мм','dh'],['bh','Височини на кутиите (вътрешните части), мм','bh'],['mx','Кутия чекмедже','mat'],['mxb','Дъно чекмедже','mat'],
   ['_','Материали','sub'],['mc','Корпус','mat'],['mf','Лице (врати, цокъл)','mat'],['mb','Гръб','mat'],['fgrain','Шарка на вратите и челата','sel',[['v','вертикална ↕'],['h','хоризонтална ↔']]],['bRails','Задни бленди (брой)','int'],['backPos','Гръб — място','sel',[['out','Отвън, закован'],['in','Вътре в корпуса']]],
   ['_','Място в стаята','sub'],['wall','Стена','wall'],['off','От началото на стената, мм','pos'],['gap','Отстъп от стената, мм','pos'],['px','X, мм','pos'],['py','Y, мм','pos'],['rot','Завъртане, °','pos']];
-function renderEditor(){
+function renderEditor(){if(tab==='mech')setTimeout(renderMechPane,0);
   const k=cab(sel), ed=$('#ed');
   if(!k){ed.innerHTML='<p class="note">Избери шкаф от списъка или добави нов.</p>';$('#edTitle').textContent='Параметри';return}
   $('#edTitle').textContent='Параметри · '+k.name;
@@ -3442,7 +3442,8 @@ function frontViews(){ // изгледи откъм лицето на кухня
   return[-0.65,0,0.65].map(r=>{const c=Math.cos(r),s=Math.sin(r),dx=nx*c-nz*s,dz=nx*s+nz*c;
     return{t:tgt,p:[tgt[0]+dx*dist,1.7+dist*0.45,tgt[2]+dz*dist]}});
 }
-async function exportSet(){ /* работен PDF — по-малко листи: 1 голям 3D, план + списък, стена + светли отвори, без празни стени, еднаквите шкафове веднъж */
+const MECHIMG={};async function mechPreload(){const all=new Set();for(const k of P.cabinets)for(const m of k.mech||[])if(m.th)all.add(m.th);await Promise.all([...all].filter(t=>!MECHIMG[t]).map(t=>new Promise(ok=>{const im=new Image();im.onload=()=>{MECHIMG[t]=im;ok()};im.onerror=ok;im.src=t})))}
+async function exportSet(){await mechPreload(); /* работен PDF — по-малко листи: 1 голям 3D, план + списък, стена + светли отвори, без празни стени, еднаквите шкафове веднъж */
   const out=[];out.push({c:shot3D(PGW,PGH,roomView(),'3D изглед'),name:fname('3D изглед')});
   const r=withExport(planSvg),pc=await svgCanvas(r.s,r.vb,2400);
   if(P.cabinets.length&&cabListN()<=44)out.push({c:planListPage(pc),name:fname('план и шкафове')});
@@ -3640,12 +3641,14 @@ function cabBlock(g,k,i,X,Y,W,H,sm,ks){ // един шкаф: заглавие, 
   const q=sm?0.8:1,nm=grpName(ks||[k]);
   g.fillStyle='#1a2227';g.font=`600 ${40*q}px ${FC}`;g.fillText(fitText(g,nm,W),X,Y+40*q);
   g.fillStyle='#5a6870';g.font=`${26*q}px ${FF}`;g.fillText(fitText(g,`${tBG(k)} · ${k.W} × ${r1(k.H-k.c)} × ${k.D} мм${k.wall!==null?' · стена '+(k.wall+1):''}`,W),X,Y+80*q);
-  g.fillStyle='#1a2227';g.font=`${24*q}px ${FF}`;g.fillText(fitText(g,noteInfo(k),W),X,Y+114*q);
+  g.fillStyle='#1a2227';g.font=`${24*q}px ${FF}`;g.fillText(fitText(g,[noteInfo(k),...(k.mech||[]).map(m=>'⚙ '+m.name+(m.code?' ('+m.code+')':'')+(+m.q>1?' × '+m.q:''))].filter(Boolean).join(' · '),W),X,Y+114*q);
   const iw=(W-30)/2,ih=sm?Math.round(iw*0.42):Math.round(iw*0.66),iy=Y+136*q;
   if(NODOOR.includes(k.type)){g.drawImage(shotCab(k,true,Math.round(W),ih),X,iy);g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,W,ih)} // без врати — една картинка
   else{g.drawImage(shotCab(k,true,Math.round(iw),ih),X,iy);g.drawImage(shotCab(k,false,Math.round(iw),ih),X+iw+30,iy);
   g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,iw,ih);g.strokeRect(X+iw+30,iy,iw,ih);
   g.fillStyle='#5a6870';g.font=`22px ${FF}`;g.fillText('със затворени врати',X+12,iy+ih-14);g.fillText('без врати и чела',X+iw+42,iy+ih-14)}
+  {const ms=(k.mech||[]).filter(m=>MECHIMG[m.th]);let mx=X+W-8;const s0=Math.round(ih*0.42); /* механизмите — снимка в горния десен ъгъл */
+    for(const m of ms.slice(0,3)){const im=MECHIMG[m.th],sc=Math.min(s0/im.width,s0/im.height),w=im.width*sc,h=im.height*sc,bw=Math.max(w,150*q);mx-=bw+12;g.fillStyle='#fff';g.fillRect(mx-6,iy+8,bw+12,h+40);g.strokeStyle='#f5b324';g.lineWidth=3;g.strokeRect(mx-6,iy+8,bw+12,h+40);g.drawImage(im,mx+(bw-w)/2,iy+14,w,h);g.fillStyle='#1a2227';g.font=`600 ${18*q}px ${FF}`;g.fillText(fitText(g,m.name,bw+6),mx-2,iy+h+40)}}
   const keep=scope;scope='cab';const rs=rows([k],false,true);scope=keep;
   const cx=[X,X+W*0.42,X+W*0.56,X+W*0.64,X+W*0.69,X+W*0.78],hd=['Детайл','Дълж.','Шир.','Бр.','Кант','Материал'];
   let y=iy+ih+56;g.font=`500 24px ${FF}`;g.fillStyle='#5a6870';hd.forEach((t,j)=>{g.textAlign=j>=1&&j<=3?'right':'left';g.fillText(t,j>=1&&j<=3?cx[j+1]-14:cx[j],y)});g.textAlign='left';y+=10;
@@ -3808,7 +3811,7 @@ function setView(v){
   ['tDoors','tWalls','tOnly'].forEach(id=>$('#'+id).parentElement.hidden=v!=='3d');$('#tDims').parentElement.hidden=v==='3d';
   $('#hint').textContent=v==='3d'?HINTS['3d']:v==='wall'?HINTS.wall:tab==='room'?HINTS.room:HINTS.plan;
   if(v==='3d')resize();else renderPlan()}
-function setTab(t){if(t!=='room'&&drawRoom){if(drawRoom.pts.length>=2)drawFinish(true);drawRoom=null}const was=tab;tab=t;setTimeout(railSync,0);$('#tCab').classList.toggle('on',t==='cab');$('#tRoom').classList.toggle('on',t==='room');$('#tAcc').classList.toggle('on',t==='acc');$('#tHw').classList.toggle('on',t==='hw');$('#paneHw').hidden=t!=='hw';if(t==='hw')renderHwPane();$('#paneMech').hidden=t!=='mech';
+function setTab(t){if(t!=='room'&&drawRoom){if(drawRoom.pts.length>=2)drawFinish(true);drawRoom=null}const was=tab;tab=t;setTimeout(railSync,0);$('#tCab').classList.toggle('on',t==='cab');$('#tRoom').classList.toggle('on',t==='room');$('#tAcc').classList.toggle('on',t==='acc');$('#tHw').classList.toggle('on',t==='hw');$('#paneHw').hidden=t!=='hw';if(t==='hw')renderHwPane();$('#paneMech').hidden=t!=='mech';if(t==='mech')renderMechPane();
   $('#paneCab').hidden=t!=='cab'&&t!=='acc';$('#paneRoom').hidden=t!=='room';$('#accAdd').hidden=t!=='acc';$('#lsBar').hidden=t==='acc';
   if((t==='acc'||t==='cab')&&was!==t){const k=cab(sel);if(!k||isAcc(k)!==(t==='acc')){const f=P.cabinets.find(q=>isAcc(q)===(t==='acc'));sel=f?f.id:null;multiSel=new Set(sel?[sel]:[])}renderList();renderEditor();renderTable();rebuild3D()}
   if(t==='room'){renderRoom();setView(view==='wall'?'wall':'plan')}else{selWall=null;setView(view)}renderPlan()}
@@ -4653,19 +4656,42 @@ function fabMat(id,col,wmm){const it=libAll().items.find(q=>q.id===id);if(!it)re
   const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const c=document.createElement('canvas');c.width=Math.min(512,img.width);c.height=Math.round(c.width*img.height/img.width);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;const w=(wmm||300)/1000;tx.repeat.set(1/w,1/(w*c.height/c.width));if(THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;
     FABTX[key]=new THREE.MeshStandardMaterial({map:tx,roughness:.95,metalness:0});rebuild3D()};img.onerror=()=>{FABTX[key]=null};img.src=libImg(it);return null}
-const FABP='Тапицерии/',isFabF=f=>String(f||'').startsWith(FABP),fName=f=>isFabF(f)?f.slice(FABP.length):f; // папките с платове — с представка, за да не се смесват с декорите
+const FABP='Тапицерии/',MECHP='Механизми/',isFabF=f=>String(f||'').startsWith(FABP),isMechF=f=>String(f||'').startsWith(MECHP),fName=f=>isFabF(f)?f.slice(FABP.length):isMechF(f)?f.slice(MECHP.length):f;
+const MTYPES=['Бутилиера','Карго колона','Кош за отпадъци','Въртележка (ъгъл)','Магически ъгъл','Сушилник','Панталонник','Обувалник','Кошница','Друго']; // папките с платове — с представка, за да не се смесват с декорите
 let libMode='dec',libPick=null; // libPick — избор на плат от параметрите (кой шкаф, кой слот)
-function libView(){const A0=libAll(),fab=libMode==='fab',ok=f=>fab===isFabF(f)&&f!=='Обков';return {folders:A0.folders.filter(ok),items:A0.items.filter(i=>!i.hw&&ok(i.folder))}}
-function renderLib(){const mech=libMode==='mech';$('#libMM').classList.toggle('on',mech);for(const id of['libAddF','libAdd','libQ'])$('#'+id).hidden=mech;
-  if(mech){$('#libMD').classList.remove('on');$('#libMF').classList.remove('on');$('#libFolders').innerHTML='';$('#libForm').hidden=true;$('#libDet').hidden=true;$('#libMsg').textContent='';
-    $('#libGrid').innerHTML='<p style="grid-column:1/-1;color:var(--muted);font-size:13px">Механизми за вграждане — предстои да се направи по описанието на Евгени.</p>';return} /* механизми за вграждане — празно засега */
+function renderMechPane(){const B=$('#mechBody');if(!B)return;const k=cab(sel),L=libAll().items.filter(i=>isMechF(i.folder));
+  const cur=k&&!isAcc(k)?(k.mech||[]):[];
+  B.innerHTML=(k&&!isAcc(k)?`<div style="font-size:12px;color:var(--muted)">Шкаф</div><b style="font-size:14px">${esc(k.name)}</b> <span style="color:var(--muted);font-size:12px">${k.W} × ${r1(k.H-k.c)} × ${k.D}</span>
+    <div style="margin:8px 0 10px;display:flex;flex-direction:column;gap:6px">${cur.length?cur.map((m,i)=>`<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--accent);border-radius:8px;padding:5px;background:var(--field)"><img src="${esc(m.th||'')}" alt="" style="width:44px;height:44px;object-fit:contain;background:#fff;border-radius:4px"><div style="flex:1;min-width:0"><b style="font-size:12.5px">${esc(m.name)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(m.mtype||'')}${m.code?' · '+esc(m.code):''}</div></div><input type="number" min="1" data-mq="${i}" value="${m.q||1}" title="Брой" style="width:46px"><button class="btn sm" data-mdel="${i}" title="Махни">×</button></div>`).join(''):'<span style="color:var(--muted);font-size:12px">В шкафа няма механизми — цъкни механизъм отдолу.</span>'}</div>`
+    :'<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Маркирай шкаф (в 3D или в списъка), после цъкни механизъм отдолу.</p>')+
+    `<div style="font-size:12px;font-weight:600;margin:4px 0 6px">От библиотеката</div>`+(L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${L.map(i=>`<button data-madd="${esc(i.id)}" ${k&&!isAcc(k)?'':'disabled'} style="display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;cursor:pointer"><img src="${esc(libImg(i))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:4px"><b style="font-size:11.5px">${esc(i.name)}</b><span style="font-size:10.5px;color:var(--muted)">${esc(i.mtype||'')}</span></button>`).join('')}</div>`
+      :'<p style="color:var(--muted);font-size:12.5px">Още няма механизми — качи ги от „Библиотека → Механизми за вграждане“.</p>')+`<button class="btn sm" style="margin-top:10px" onclick="libMode='mech';$('#bLib').click()">Отвори библиотеката</button>`}
+function mechThumb(src){return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const sc=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.85))}catch(e){ok('')}};im.onerror=()=>ok('');im.src=src})} /* малка снимка в проекта — за работния PDF и без интернет */
+$('#mechBody')?.addEventListener('click',async e=>{const k=cab(sel);if(!k)return;const a=e.target.closest('[data-madd]'),d=e.target.closest('[data-mdel]');
+  if(a){const it=libAll().items.find(q=>q.id===a.dataset.madd);if(!it)return;const th=await mechThumb(libImg(it));pushUndo();k.mech=[...(k.mech||[]),{id:it.id,name:it.name,code:it.code||'',mtype:it.mtype||'',th,q:1}];P.example=false;changed(false);renderMechPane();toast(`${it.name} → ${k.name}`)}
+  if(d){pushUndo();k.mech=(k.mech||[]).filter((_,i)=>i!==+d.dataset.mdel);P.example=false;changed(false);renderMechPane()}});
+$('#mechBody')?.addEventListener('change',e=>{const t=e.target.closest('[data-mq]');if(!t)return;const k=cab(sel);if(!k||!k.mech)return;pushUndo();k.mech[+t.dataset.mq].q=Math.max(1,+t.value||1);P.example=false;changed(false)});
+function libView(){const A0=libAll(),fab=libMode==='fab',mc=libMode==='mech',ok=f=>(mc?isMechF(f):fab===isFabF(f)&&!isMechF(f))&&f!=='Обков';return {folders:A0.folders.filter(ok),items:A0.items.filter(i=>!i.hw&&ok(i.folder))}}
+function renderLib(){const mech=libMode==='mech';$('#libMM').classList.toggle('on',mech);
   const A=libView(),q=($('#libQ').value||'').toLowerCase().trim(),fab=libMode==='fab';if(!fab)libPick=null;if(libPick){const kk=cab(libPick.id),sl=libPick.slot;setTimeout(()=>libMsg('👉 Цъкни плат — става Плат '+sl+' на „'+(kk?kk.name:'')+'“.'),0)}
-  $('#libMD').classList.toggle('on',!fab);$('#libMF').classList.toggle('on',fab);$('#libAdd').textContent=fab?'+ Плат':'+ Декор';if(libF&&fab!==isFabF(libF))libF='';
+  $('#libMD').classList.toggle('on',!fab&&!mech);$('#libMF').classList.toggle('on',fab);$('#libAdd').textContent=mech?'+ Механизъм':fab?'+ Плат':'+ Декор';if(libF&&(fab!==isFabF(libF)||mech!==isMechF(libF)))libF='';
   $('#libFolders').innerHTML=[['','Всички',A.items.length],...A.folders.map(f=>[f,fName(f),A.items.filter(i=>i.folder===f).length])].map(([v,n,c])=>`<button class="btn sm${libF===v?' primary':''}" data-lf="${esc(v)}" style="justify-content:space-between;display:flex">${esc(n)} <span style="opacity:.7">${c}</span></button>`).join('');
   const L=A.items.filter(i=>(!libF||i.folder===libF)&&(!q||(i.name+' '+(i.code||'')).toLowerCase().includes(q)));
   $('#libGrid').innerHTML=L.length?L.map(i=>`<button data-li="${esc(i.id)}" style="display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid ${libOpenId===i.id?'var(--accent)':'var(--line)'};border-radius:8px;background:var(--panel);text-align:left;cursor:pointer">
-    <img src="${esc(libImg(i))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;background:var(--field);${libRotCss(i)}"><b style="font-size:12.5px">${esc(i.name)}</b><span style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:18px"><span>${esc(i.code||'')}${i.pend?' · само тук':''}</span>${!fab&&i.grain?'<span title="Със шарка — не се върти в разкроя" style="width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none">✓</span>':''}</span></button>`).join(''):`<p class="note">${A.items.length?'Няма декори по това търсене.':(libMode==='fab'?'Още няма платове — направи папка и натисни „+ Плат“.':'Още няма декори — натисни „+ Декор“.')}</p>`;
+    <img src="${esc(libImg(i))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:${mech?'contain':'cover'};border-radius:5px;background:${mech?'#fff':'var(--field)'};${libRotCss(i)}"><b style="font-size:12.5px">${esc(i.name)}</b><span style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:18px"><span>${esc(mech?(i.mtype||'')+(i.code?' · '+i.code:''):i.code||'')}${i.pend?' · само тук':''}</span>${!fab&&i.grain?'<span title="Със шарка — не се върти в разкроя" style="width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none">✓</span>':''}</span></button>`).join(''):`<p class="note">${A.items.length?'Няма декори по това търсене.':(libMode==='fab'?'Още няма платове — направи папка и натисни „+ Плат“.':'Още няма декори — натисни „+ Декор“.')}</p>`;
   const it=A.items.find(i=>i.id===libOpenId),D=$('#libDet');if(!it){D.hidden=true;return}D.hidden=false;
+  if(mech){D.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><img src="${esc(libImg(it))}" alt="" style="width:180px;height:180px;object-fit:contain;border-radius:6px;background:#fff"><div style="display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1">
+      <b>${esc(it.name)}</b><span class="note" style="margin:0">${esc(fName(it.folder))} · ${esc(it.mtype||'')}${it.code?' · код '+esc(it.code):''}${+it.w>0?' · за шкаф '+fmt(it.w)+' мм':''}</span>
+      <details ${libEditOpen?'open':''} id="libEd" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">✎ Редактирай</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;font-size:12px">
+        <label>Име<input id="leN" value="${esc(it.name)}"></label><label>Код<input id="leC" value="${esc(it.code||'')}"></label>
+        <label>Папка<select id="leF">${A.folders.map(f=>`<option value="${esc(f)}" ${f===it.folder?'selected':''}>${esc(fName(f))}</option>`).join('')}</select></label>
+        <label>Вид<select id="leT">${MTYPES.map(t=>`<option ${t===it.mtype?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label>За шкаф, мм (ширина)<input id="leW" type="number" value="${+it.w||''}"></label>
+        <label>Нова снимка (по желание)<input id="leI" type="file" accept="image/*"></label>
+        <div style="display:flex;align-items:end"><button class="btn sm primary" id="leSave">Запази промените</button></div></div></details>
+      <span class="note" style="margin:0">Слага се в шкаф от таба „Механизми за вграждане“ вляво — маркираш шкафа и цъкаш механизма.</span>
+      <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-ldel="${esc(it.id)}">Изтрий от библиотеката</button>${it.pend?`<button class="btn sm" id="libRetry">Качи пак</button>`:''}</div></div></div>`;return}
   if(fab){const U=P.cabinets.filter(c=>c.type==='bed'&&c.bClad==='uph'||c.type==='hboard'&&(c.hbType==='uph'||c.hbType==='uphP'));
     D.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><img src="${esc(libImg(it))}" alt="" style="width:180px;height:180px;object-fit:cover;border-radius:6px"><div style="display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1">
       <b>${esc(it.name)}</b><span class="note" style="margin:0">${esc(fName(it.folder))}${it.code?' · код '+esc(it.code):''} · снимката е широка ${fmt(it.w||300)} мм</span>
@@ -4694,7 +4720,14 @@ function renderLib(){const mech=libMode==='mech';$('#libMM').classList.toggle('o
     <span class="note" style="margin:0">Снимката се завърта сама — няма значение как е качена. В 3D фладерът върви по дължината на детайла (първия размер); за отделен детайл — бутона ⇄ в „Детайли“.</span>
     <span style="font-size:12.5px">Сложи на материала${nRooms()>1?` в стая <b>„${esc(P.rooms[P.ri|0].name)}“</b>`:''}:</span><div style="display:flex;gap:6px;flex-wrap:wrap">${mats.map(m=>`<button class="btn sm" data-lapply="${esc(m.id)}">${esc(m.name)}${m.dec===it.id?' ✓':''}</button>`).join('')}</div>
     <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-ldel="${esc(it.id)}">Изтрий от библиотеката</button>${it.pend?`<button class="btn sm" id="libRetry">Качи пак</button>`:''}</div></div></div>`}
-function libFormHtml(){const A=libView();if(libMode==='fab')return `<b style="grid-column:1/-1">Нов плат</b>
+function libFormHtml(){const A=libView();if(libMode==='mech')return `<b style="grid-column:1/-1">Нов механизъм</b>
+  <label>Папка<select id="lfF">${A.folders.map(f=>`<option value="${esc(f)}" ${f===libF?'selected':''}>${esc(fName(f))}</option>`).join('')}</select></label>
+  <label>Име<input id="lfN" placeholder="напр. Бутилиера 150"></label><label>Код<input id="lfC" placeholder="напр. 545.11.150"></label>
+  <label>Вид<select id="lfT">${MTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+  <label>За шкаф, мм (ширина)<input id="lfW" type="number" placeholder="напр. 150"></label><input id="lfSL" type="hidden" value="0"><input id="lfSW" type="hidden" value="0"><select id="lfD" hidden><option value="h">h</option></select>
+  <label>Снимка<input id="lfI" type="file" accept="image/*"></label>
+  <div style="grid-column:1/-1;display:flex;gap:6px"><button class="btn primary sm" id="lfSave">Запази</button><button class="btn sm" id="lfX">Откажи</button></div>`;
+  if(libMode==='fab')return `<b style="grid-column:1/-1">Нов плат</b>
   <label>Папка<select id="lfF">${A.folders.map(f=>`<option value="${esc(f)}" ${f===libF?'selected':''}>${esc(fName(f))}</option>`).join('')}</select></label>
   <label>Име<input id="lfN" placeholder="напр. Велур сив"></label><label>Код<input id="lfC" placeholder="напр. Monolith 85"></label>
   <label>Снимката е широка, мм<input id="lfW" type="number" value="300"></label><input id="lfSL" type="hidden" value="0"><input id="lfSW" type="hidden" value="0"><select id="lfD" hidden><option value="h">h</option></select>
@@ -4710,8 +4743,8 @@ function libFormHtml(){const A=libView();if(libMode==='fab')return `<b style="gr
   <div style="grid-column:1/-1;display:flex;gap:6px"><button class="btn primary sm" id="lfSave">Запази</button><button class="btn sm" id="lfX">Откажи</button></div>`}
 function libAddSave(){const f=$('#lfI').files[0],name=$('#lfN').value.trim();if(!name){toast('Напиши име');return}if(!f){toast('Избери снимка');return}
   const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);const it={id:uid(),ts:Date.now(),folder:$('#lfF').value,name,code:$('#lfC').value.trim(),w:+$('#lfW').value||1000,sl:+$('#lfSL').value||2800,sw:+$('#lfSW').value||2070,dir:grainOf(c)||(img.width>=img.height?'h':'v'),ar:img.height/img.width,data:c.toDataURL('image/jpeg',0.82),pend:true,...($('#lfG')?{grain:!!$('#lfG').checked}:{})};
-    it.rot=$('#lfD').value===it.dir?0:90;const L=libLocal();L.items.push(it);libLocalSet(L);$('#libForm').hidden=true;libOpenId=it.id;renderLib();libPush()};img.onerror=()=>toast('Файлът не е картинка');img.src=r.result};r.readAsDataURL(f)}
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);const it={id:uid(),ts:Date.now(),folder:$('#lfF').value,name,code:$('#lfC').value.trim(),w:+$('#lfW').value||1000,sl:+$('#lfSL').value||2800,sw:+$('#lfSW').value||2070,dir:grainOf(c)||(img.width>=img.height?'h':'v'),ar:img.height/img.width,data:c.toDataURL('image/jpeg',0.82),pend:true,...($('#lfG')?{grain:!!$('#lfG').checked}:{}),...($('#lfT')?{mtype:$('#lfT').value,w:+$('#lfW').value||0}:{})};
+    it.rot=it.mtype?0:$('#lfD').value===it.dir?0:90;const L=libLocal();L.items.push(it);libLocalSet(L);$('#libForm').hidden=true;libOpenId=it.id;renderLib();libPush()};img.onerror=()=>toast('Файлът не е картинка');img.src=r.result};r.readAsDataURL(f)}
 async function libApply(it,mid,quiet){const m=P.materials.find(q=>q.id===mid);if(!m)return;const src=libImg(it);
   const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const sc=Math.min(1,1024/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc),rt=!!it.rot,c=document.createElement('canvas');c.width=rt?h:w;c.height=rt?w:h;const g=c.getContext('2d');
     if(rt){g.translate(h,0);g.rotate(Math.PI/2)}g.drawImage(img,0,0,w,h); /* завъртяна снимка — фладерът изглежда както е избран */
@@ -4719,7 +4752,7 @@ async function libApply(it,mid,quiet){const m=P.materials.find(q=>q.id===mid);if
     P.example=false;changed(true);renderLib();if(!quiet)toast(`„${m.name}“ — ${it.name}`)};img.onerror=()=>toast('Снимката не се зареди (няма интернет?)');img.src=src}
 $('#bLib').onclick=()=>{open('#ovLib');libMsg(libTok()?'':'Декорите се пазят на това устройство; за да отиват и на другите — „⚙ Синхронизация“ (веднъж).');renderLib();libLoad().then(()=>{renderLib();libMsg(libTok()?'':'Декорите се пазят на това устройство; за да отиват и на другите — „⚙ Синхронизация“ (веднъж).');if(libTok()&&(libLocal().items||[]).some(q=>q.pend))libPush()})}; /* чакащите се качват сами при отваряне */
 $('#libQ').oninput=renderLib;
-$('#libAddF').onclick=()=>{const n=(prompt('Име на новата папка (напр. Невилс):')||'').trim();if(!n)return;const fn=(libMode==='fab'?FABP:'')+n;const L=libLocal();L.folders=[...new Set([...(L.folders||[]),fn])];libLocalSet(L);libF=fn;renderLib();libPush()};
+$('#libAddF').onclick=()=>{const n=(prompt('Име на новата папка (напр. Невилс):')||'').trim();if(!n)return;const fn=(libMode==='fab'?FABP:libMode==='mech'?MECHP:'')+n;const L=libLocal();L.folders=[...new Set([...(L.folders||[]),fn])];libLocalSet(L);libF=fn;renderLib();libPush()};
 $('#libMD').onclick=()=>{libPick=null;libMode='dec';libOpenId=null;$('#libForm').hidden=true;renderLib()};$('#libMF').onclick=()=>{libMode='fab';libOpenId=null;$('#libForm').hidden=true;renderLib()};$('#libMM').onclick=()=>{libPick=null;libMode='mech';libOpenId=null;renderLib()};
 $('#libAdd').onclick=()=>{if(!libView().folders.length){toast('Първо направи папка (+ Папка)');return}const F=$('#libForm');F.innerHTML=libFormHtml();F.hidden=false;$('#libDet').hidden=true;$('#lfN').focus()};
 $('#libForm').addEventListener('click',e=>{if(e.target.id==='lfSave')libAddSave();if(e.target.id==='lfX')$('#libForm').hidden=true});
@@ -4734,11 +4767,11 @@ $('#ovLib').addEventListener('click',e=>{const f=e.target.closest('[data-lf]');i
 $('#ovLib').addEventListener('toggle',e=>{if(e.target.id==='libEd')libEditOpen=e.target.open},true);
 function libEditSave(){ /* промяна на име, код, папка, размер на плочата и снимка на декор, който вече е в библиотеката */
   const it=libAll().items.find(q=>q.id===libOpenId);if(!it)return;const name=$('#leN').value.trim();if(!name){toast('Напиши име');return}
-  const ch=$('#leSL')?{name,code:$('#leC').value.trim(),folder:$('#leF').value,sl:+$('#leSL').value||2800,sw:+$('#leSW').value||2070,grain:!!$('#leG')?.checked}:{name,code:$('#leC').value.trim(),folder:$('#leF').value,w:+$('#leW').value||300},f=$('#leI').files[0];
+  const ch=$('#leT')?{name,code:$('#leC').value.trim(),folder:$('#leF').value,mtype:$('#leT').value,w:+$('#leW').value||0}:$('#leSL')?{name,code:$('#leC').value.trim(),folder:$('#leF').value,sl:+$('#leSL').value||2800,sw:+$('#leSW').value||2070,grain:!!$('#leG')?.checked}:{name,code:$('#leC').value.trim(),folder:$('#leF').value,w:+$('#leW').value||300},f=$('#leI').files[0];
   const done=()=>{libEditOpen=false;libEdit(ch);if(isFabF(it.folder)){const n2=libAll().items.find(q=>q.id===it.id);for(const c of P.cabinets)for(const i of [1,2,3])if(fabSlot(c,i).id===it.id&&n2)fabApply(n2,c,true,i)}toast('Промените са запазени')};
   if(!f){done();return}
   const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);const look=libLook(it);ch.dir=grainOf(c)||(img.width>=img.height?'h':'v');ch.rot=look===ch.dir?0:90;ch.ar=img.height/img.width;ch.data=c.toDataURL('image/jpeg',0.82);ch.img=undefined;ch.v=Date.now();done()};img.onerror=()=>toast('Файлът не е картинка');img.src=r.result};r.readAsDataURL(f)}
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);const look=libLook(it);ch.dir=grainOf(c)||(img.width>=img.height?'h':'v');ch.rot=ch.mtype?0:look===ch.dir?0:90;ch.ar=img.height/img.width;ch.data=c.toDataURL('image/jpeg',0.82);ch.img=undefined;ch.v=Date.now();done()};img.onerror=()=>toast('Файлът не е картинка');img.src=r.result};r.readAsDataURL(f)}
 $('#ovLib').addEventListener('change',e=>{if(e.target.id==='libW'){const w=+e.target.value;if(w>0)setTimeout(()=>libEdit({w}),0)}});
 function libEdit(ch){ /* промяна на фладера/ширината на декор, който вече е в библиотеката — пази се и се качва за всички устройства; обновява и материалите в проекта с този декор */
   const it=libAll().items.find(q=>q.id===libOpenId);if(!it)return;const L=libLocal(),i=L.items.findIndex(q=>q.id===it.id),ts=Date.now(),nw={...it,...ch,ts,pend:true};if(i<0)L.items.push(nw);else L.items[i]={...L.items[i],...ch,ts,pend:true};libLocalSet(L);
