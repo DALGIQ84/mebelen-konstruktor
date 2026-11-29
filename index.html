@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:10 · Фото — LED под горните шкафове</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.29 · 23:20 · Фото — отпред цялата кухня, контраст</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2686,9 +2686,9 @@ function photoCam(aspect){ /* кадър за снимката — от стая
   const sc=(s0+s1)/2,Wk=(s1-s0)*M,Hk=Math.max(top,900)*M,base=[w.A[0]+w.u[0]*sc,w.A[1]+w.u[1]*sc],n=w.n;
   let far=1e9;{const p=P.room.pts;for(let i=0;i<p.length;i++){if(i===wi)continue;const A=p[i],B=p[(i+1)%p.length],ex=B[0]-A[0],ey=B[1]-A[1],den=n[0]*ey-n[1]*ex;if(Math.abs(den)<1e-9)continue;
     const t=((A[0]-base[0])*ey-(A[1]-base[1])*ex)/den,u=((A[0]-base[0])*n[1]-(A[1]-base[1])*n[0])/den;if(t>1&&u>=-0.01&&u<=1.01)far=Math.min(far,t)}}
-  const maxD=Math.max(1.2,(far<1e8?far*M:6)-0.25);let fv=48,hf=r=>2*Math.atan(Math.tan(r*Math.PI/360)*aspect);
+  const maxD=Math.max(1.2,(far<1e8?far*M:6)-0.25)+(v==='kit'?2.5:0);let fv=48, /* „отпред“ — камерата може да излезе зад срещуположната стена (тя се скрива), за да влезе цялата кухня */hf=r=>2*Math.atan(Math.tan(r*Math.PI/360)*aspect);
   const need=f=>Math.max(Wk/2*1.1/Math.tan(hf(f)/2),Hk/2*1.12/Math.tan(f*Math.PI/360))+dep*M;let d=need(fv);
-  while(d>maxD&&fv<80){fv+=2;d=need(fv)}d=Math.min(d,maxD); /* стаята е малка — по-широк обектив */
+  while(d>maxD&&fv<(v==='kit'?60:80)){fv+=2;d=need(fv)}d=Math.min(d,maxD); /* стаята е малка — по-широк обектив */
   const ey=Math.min(1.55,(P.room.h||2600)*M-0.3),tz=Math.min(Hk*0.5,1.1),side=v==='kl'?-1:v==='kr'?1:0,sh=side*Math.min(Wk*0.42,d*0.6),ccp=[base[0]+n[0]*d*1000+w.u[0]*sh*1000,base[1]+n[1]*d*1000+w.u[1]*sh*1000];
   c.fov=side?Math.min(80,fv+6):fv;c.position.set(ccp[0]*M,ey,ccp[1]*M);c.up.set(0,1,0);c.lookAt(base[0]*M-w.u[0]*sh*0.25,tz,base[1]*M-w.u[1]*sh*0.25);c.updateProjectionMatrix();c.updateMatrixWorld(true);c._in=true;return c}
 async function photoHD(){ /* истински фото-рендер: лъчите се проследяват — отражения, отразена светлина, меки сенки */
@@ -2720,6 +2720,8 @@ async function photoHD(){ /* истински фото-рендер: лъчит�
     const total=window.KP_SAMPLES||Math.round((NFq>=1400?1200:NFq>=700?600:NFq>=320?260:90)*(wk?.6:1)),pc=$('#phC');pc.width=W;pc.height=H;const g=pc.getContext('2d');const t0=performance.now();
     await window.KPT.render({json,W,H,cam:{p:pcam.position.toArray(),q:[q.x,q.y,q.z,q.w],fov:pcam.fov},warm,samples:total,lights,tiles:wk?4:2,pause:wk?40:0,envI:warm?.7:.85,exp:warm?1:1.05,
       onFrame:(cv,n,tt,end)=>{g.drawImage(cv,0,0,W,H);$('#phInfo').textContent=end?'':`${Math.round(n/tt*100)} % · ${((performance.now()-t0)/1000).toFixed(0)} сек${wk?' · вградена видеокарта — по-леко, може да се ползва компютърът':''}`;if(photoStop)window.KPT.stop()}});
+    {const im=g.getImageData(0,0,W,H),a=im.data,lut=new Uint8ClampedArray(256);for(let i=0;i<256;i++){const x=i/255,y=x<0.5?0.5*Math.pow(2*x,1.18):1-0.5*Math.pow(2*(1-x),1.18);lut[i]=Math.round(255*y)} /* повече контраст — S-крива */
+      for(let i=0;i<a.length;i+=4){const r=lut[a[i]],gg=lut[a[i+1]],b=lut[a[i+2]],l=(r+gg+b)/3;a[i]=l+(r-l)*1.1;a[i+1]=l+(gg-l)*1.1;a[i+2]=l+(b-l)*1.1}g.putImageData(im,0,0)}
     {const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,14,8,.28)');g.fillStyle=vg;g.fillRect(0,0,W,H)} /* леко потъмняване по краищата — като на снимка */
     const tx=(pName()?pName()+' · ':'')+'М Плюс Мебели';g.font='500 22px "IBM Plex Sans",Arial,sans-serif';const tw=g.measureText(tx).width;g.fillStyle='rgba(255,255,255,.75)';g.fillRect(W-tw-36,H-46,tw+24,32);g.fillStyle='#1a2227';g.fillText(tx,W-tw-24,H-22);
     $('#phSave').disabled=false;$('#phInfo').textContent=photoStop?'спряно':`готово · ${((performance.now()-t0)/1000).toFixed(0)} сек`;ok=true}
