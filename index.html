@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 02:00 · Механизми за вграждане — библиотека, шкаф, PDF</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · 02:10 · Механизмът се вижда в шкафа</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2557,6 +2557,7 @@ function rebuild3D(){
       const ed=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color:hiP?'#b4472c':isSel(k.id)?selCol:lineCol,transparent:true,opacity:isSel(k.id)?1:.45}));
       ed.position.copy(mesh.position);ed.rotation.copy(mesh.rotation);g.add(ed);
     }
+    if(k.mech&&k.mech.length)mechPlanes(g,k,M);
     world.add(g);
   }
 }
@@ -3442,7 +3443,14 @@ function frontViews(){ // изгледи откъм лицето на кухня
   return[-0.65,0,0.65].map(r=>{const c=Math.cos(r),s=Math.sin(r),dx=nx*c-nz*s,dz=nx*s+nz*c;
     return{t:tgt,p:[tgt[0]+dx*dist,1.7+dist*0.45,tgt[2]+dz*dist]}});
 }
-const MECHIMG={};async function mechPreload(){const all=new Set();for(const k of P.cabinets)for(const m of k.mech||[])if(m.th)all.add(m.th);await Promise.all([...all].filter(t=>!MECHIMG[t]).map(t=>new Promise(ok=>{const im=new Image();im.onload=()=>{MECHIMG[t]=im;ok()};im.onerror=ok;im.src=t})))}
+const MECHIMG={},MECHTEX={};
+function mechPlanes(g,k,M){ /* механизмът се вижда вътре в шкафа — като картинка, в отвора, по средата на дълбочината */
+  const T=+mat(k.mc).t||18,ms=k.mech.filter(m=>m.th),n=ms.length;if(!n)return;const x0=T,x1=+k.W-T,z0=+k.c+T,z1=+k.H-T,Wd=(x1-x0)/n,Hh=z1-z0;
+  ms.forEach((m,i)=>{let im=MECHIMG[m.th];if(!im){if(!MECHIMG['_l'+m.th]){MECHIMG['_l'+m.th]=1;const q=new Image();q.onload=()=>{MECHIMG[m.th]=q;rebuild3D()};q.src=m.th}return}
+    let tx=MECHTEX[m.th];if(!tx){tx=new THREE.Texture(im);tx.needsUpdate=true;MECHTEX[m.th]=tx}
+    const ar=im.height/im.width,w0=Wd*0.92,h0=Hh*0.92,w=Math.min(w0,h0/ar),h=w*ar,pl=new THREE.Mesh(new THREE.PlaneGeometry(w*M,h*M),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));
+    pl.position.set((x0+Wd*(i+0.5))*M,(z0+Hh/2)*M,+k.D*0.5*M);pl.userData.cab=k.id;pl.userData.knd='mechimg';g.add(pl);
+    const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w*M,h*M)),new THREE.LineBasicMaterial({color:'#f5b324'}));fr.position.copy(pl.position);g.add(fr)})}async function mechPreload(){const all=new Set();for(const k of P.cabinets)for(const m of k.mech||[])if(m.th)all.add(m.th);await Promise.all([...all].filter(t=>!MECHIMG[t]).map(t=>new Promise(ok=>{const im=new Image();im.onload=()=>{MECHIMG[t]=im;ok()};im.onerror=ok;im.src=t})))}
 async function exportSet(){await mechPreload(); /* работен PDF — по-малко листи: 1 голям 3D, план + списък, стена + светли отвори, без празни стени, еднаквите шкафове веднъж */
   const out=[];out.push({c:shot3D(PGW,PGH,roomView(),'3D изглед'),name:fname('3D изглед')});
   const r=withExport(planSvg),pc=await svgCanvas(r.s,r.vb,2400);
