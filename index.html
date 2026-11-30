@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · Колона перална + сушилня</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · Перална — плотът между летвите</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1403,8 +1403,8 @@ function buildRaw(k){
     add('Таван',W-2*T,D,k.mc,[1,0,0,0],[T,W-T,0,D,H-T,H]);
     add('Изтеглящ плот',W-2*T-cl,NL,k.mc,[1,1,1,1],[T+cl/2,W-T-cl/2,D-2-NL,D-2,hw,hw+T]);
     const zl=hw+T+5;for(const x of[T,W-2*T])add('Летва за плота',D,50,k.mc,[0,0,1,0],[x,x+T,0,D,zl,zl+50]);
-    add('Плот за сушилнята',W-2*T,D,k.mc,[1,0,0,0],[T,W-T,0,D,zl+50,zl+50+T]);
-    warn.push(`Перална: светло ${fmt(W-2*T)} × ${fmt(hw)} (до изтеглящия плот). Изтеглящ плот на водачи ${NL} мм; плот за сушилнята на ${fmt(zl+50+T)} от пода, на 2 летви по 50 мм. Над него светло ${fmt(H-T-(zl+50+T))} мм. Врати и рафтове — при нужда от „Детайли“.`);
+    add('Плот за сушилнята',W-4*T,D,k.mc,[1,0,0,0],[2*T,W-2*T,0,D,zl+50-T,zl+50]); /* плотът е между двете летви, горе наравно с тях */
+    warn.push(`Перална: светло ${fmt(W-2*T)} × ${fmt(hw)} (до изтеглящия плот). Изтеглящ плот на водачи ${NL} мм; плот за сушилнята ${fmt(W-4*T)} мм — между 2 летви по 50 мм, горе на ${fmt(zl+50)} от пода. Над него светло ${fmt(H-T-(zl+50))} мм. Врати и рафтове — при нужда от „Детайли“.`);
     finishParts(k,parts);return{parts,warn,Dk:D}}
   if(k.type==='wshelf'){ // рафт(ове) на стената — на скрити конзоли
     const tt=+mat(k.mf).t||18,d=Math.max(60,+k.fsD||250),n=Math.max(1,k.fsN|0||1),g=Math.max(50,+k.fsG||300);
