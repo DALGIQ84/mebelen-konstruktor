@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · Перална — общи/отделни врати с десния бутон</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.11.30 · Библиотека — свои табове</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -343,8 +343,8 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 
 <div id="ovLib" class="ov" hidden>
   <div class="dlg" style="width:min(1150px,100%)">
-    <h3>Библиотека <span style="display:flex;gap:6px"><button class="btn sm" id="libSync">⚙ Синхронизация</button><button class="btn sm" data-close>Затвори</button></span></h3>
-    <div class="tabs" style="margin:0 16px 0;max-width:640px"><button id="libMD" class="on">Декори</button><button id="libMF">Тапицерии</button><button id="libMM">Механизми за вграждане</button></div>
+    <h3>Библиотека <span style="display:flex;gap:6px"><button class="btn sm" id="libSync">⚙ Синхронизация</button><button class="btn sm" data-close>Затвори</button></span><button class="btn sm primary" id="libAddTab" style="margin-left:auto" title="Нов таб за други неща (дръжки, осветление…)">+ Таб</button></h3>
+    <div class="tabs" style="margin:0 16px 0;flex-wrap:wrap"><button id="libMD" class="on">Декори</button><button id="libMF">Тапицерии</button><button id="libMM">Механизми за вграждане</button><span id="libTabsX" style="display:contents"></span></div>
     <div class="body" style="display:grid;grid-template-columns:200px 1fr;gap:12px;min-height:60vh">
       <div style="display:flex;flex-direction:column;gap:6px"><div id="libFolders" style="display:flex;flex-direction:column;gap:4px"></div><button class="btn sm" id="libAddF">+ Папка</button></div>
       <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
@@ -4712,7 +4712,10 @@ function fabMat(id,col,wmm){const it=libAll().items.find(q=>q.id===id);if(!it)re
   const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{const c=document.createElement('canvas');c.width=Math.min(512,img.width);c.height=Math.round(c.width*img.height/img.width);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;const w=(wmm||300)/1000;tx.repeat.set(1/w,1/(w*c.height/c.width));if(THREE.SRGBColorSpace)tx.colorSpace=THREE.SRGBColorSpace;
     FABTX[key]=new THREE.MeshStandardMaterial({map:tx,roughness:.95,metalness:0});rebuild3D()};img.onerror=()=>{FABTX[key]=null};img.src=libImg(it);return null}
-const FABP='Тапицерии/',MECHP='Механизми/',isFabF=f=>String(f||'').startsWith(FABP),isMechF=f=>String(f||'').startsWith(MECHP),fName=f=>isFabF(f)?f.slice(FABP.length):isMechF(f)?f.slice(MECHP.length):f;
+const FABP='Тапицерии/',MECHP='Механизми/',TABP='Таб/',isFabF=f=>String(f||'').startsWith(FABP),isMechF=f=>String(f||'').startsWith(MECHP),isTabF=f=>String(f||'').startsWith(TABP),fName=f=>isFabF(f)?f.slice(FABP.length):isMechF(f)?f.slice(MECHP.length):isTabF(f)?String(f).split('/').slice(2).join('/'):f;
+const libTabs=()=>[...new Set(libAll().folders.filter(isTabF).map(f=>String(f).split('/')[1]).filter(Boolean))], /* табове, добавени от потребителя — папки „Таб/<име>/<папка>“ */
+  libCus=()=>String(libMode).startsWith('t:'),libPre=()=>libMode==='fab'?FABP:libMode==='mech'?MECHP:libCus()?TABP+libMode.slice(2)+'/':'',
+  libOkF=f=>{const pr=libPre();return pr?String(f||'').startsWith(pr):!isFabF(f)&&!isMechF(f)&&!isTabF(f)};
 const MTYPES=['Бутилиера','Карго колона','Кош за отпадъци','Въртележка (ъгъл)','Магически ъгъл','Сушилник','Панталонник','Обувалник','Кошница','Друго']; // папките с платове — с представка, за да не се смесват с декорите
 let libMode='dec',libPick=null; // libPick — избор на плат от параметрите (кой шкаф, кой слот)
 function renderMechPane(){const B=$('#mechBody');if(!B)return;const k=cab(sel),L=libAll().items.filter(i=>isMechF(i.folder));
@@ -4728,26 +4731,27 @@ $('#mechBody')?.addEventListener('click',async e=>{const k=cab(sel);if(!k)return
   const ph=e.target.closest('[data-mph]');if(ph){const i=+ph.dataset.mph,f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const rd=new FileReader();rd.onload=async()=>{const th=await mechThumb(rd.result);if(!th)return;pushUndo();k.mech[i].th=th;P.example=false;changed(false);renderMechPane()};rd.readAsDataURL(fl)};f.click();return}
   if(d){pushUndo();k.mech=(k.mech||[]).filter((_,i)=>i!==+d.dataset.mdel);P.example=false;changed(false);renderMechPane()}});
 $('#mechBody')?.addEventListener('change',e=>{const v=e.target.closest('[data-mv]');if(v){const k=cab(sel);if(!k||!k.mech)return;pushUndo();k.mech[+v.dataset.mv].vw=v.value;P.example=false;changed(false);return}const t=e.target.closest('[data-mq]');if(!t)return;const k=cab(sel);if(!k||!k.mech)return;pushUndo();k.mech[+t.dataset.mq].q=Math.max(1,+t.value||1);P.example=false;changed(false)});
-function libView(){const A0=libAll(),fab=libMode==='fab',mc=libMode==='mech',ok=f=>(mc?isMechF(f):fab===isFabF(f)&&!isMechF(f))&&f!=='Обков';return {folders:A0.folders.filter(ok),items:A0.items.filter(i=>!i.hw&&ok(i.folder))}}
-function renderLib(){const mech=libMode==='mech';$('#libMM').classList.toggle('on',mech);
+function libView(){const A0=libAll(),ok=f=>libOkF(f)&&f!=='Обков';return {folders:A0.folders.filter(ok),items:A0.items.filter(i=>!i.hw&&ok(i.folder))}}
+function renderLib(){const cus=libCus(),mech=libMode==='mech'||cus;$('#libMM').classList.toggle('on',libMode==='mech');
+  const TB=$('#libTabsX');if(TB)TB.innerHTML=libTabs().map(t=>`<button data-ltab="${esc(t)}" class="${libMode==='t:'+t?'on':''}">${esc(t)}</button>`).join('');
   const A=libView(),q=($('#libQ').value||'').toLowerCase().trim(),fab=libMode==='fab';if(!fab)libPick=null;if(libPick){const kk=cab(libPick.id),sl=libPick.slot;setTimeout(()=>libMsg('👉 Цъкни плат — става Плат '+sl+' на „'+(kk?kk.name:'')+'“.'),0)}
-  $('#libMD').classList.toggle('on',!fab&&!mech);$('#libMF').classList.toggle('on',fab);$('#libAdd').textContent=mech?'+ Механизъм':fab?'+ Плат':'+ Декор';if(libF&&(fab!==isFabF(libF)||mech!==isMechF(libF)))libF='';
+  $('#libMD').classList.toggle('on',libMode==='dec');$('#libMF').classList.toggle('on',fab);$('#libAdd').textContent=cus?'+ Добави':mech?'+ Механизъм':fab?'+ Плат':'+ Декор';if(libF&&!libOkF(libF))libF='';
   $('#libFolders').innerHTML=[['','Всички',A.items.length],...A.folders.map(f=>[f,fName(f),A.items.filter(i=>i.folder===f).length])].map(([v,n,c])=>`<button class="btn sm${libF===v?' primary':''}" data-lf="${esc(v)}" style="justify-content:space-between;display:flex">${esc(n)} <span style="opacity:.7">${c}</span></button>`).join('');
   const L=A.items.filter(i=>(!libF||i.folder===libF)&&(!q||(i.name+' '+(i.code||'')).toLowerCase().includes(q)));
   $('#libGrid').innerHTML=L.length?L.map(i=>`<button data-li="${esc(i.id)}" style="display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid ${libOpenId===i.id?'var(--accent)':'var(--line)'};border-radius:8px;background:var(--panel);text-align:left;cursor:pointer">
-    <img src="${esc(libImg(i))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:${mech?'contain':'cover'};border-radius:5px;background:${mech?'#fff':'var(--field)'};${libRotCss(i)}"><b style="font-size:12.5px">${esc(i.name)}</b><span style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:18px"><span>${esc(mech?(i.mtype||'')+(i.code?' · '+i.code:''):i.code||'')}${i.pend?' · само тук':''}</span>${!fab&&i.grain?'<span title="Със шарка — не се върти в разкроя" style="width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none">✓</span>':''}</span></button>`).join(''):`<p class="note">${A.items.length?'Няма декори по това търсене.':(libMode==='mech'?'Още няма механизми в тази папка — натисни „+ Механизъм“, избери снимка и „Запази“.':libMode==='fab'?'Още няма платове — направи папка и натисни „+ Плат“.':'Още няма декори — натисни „+ Декор“.')}</p>`;
+    <img src="${esc(libImg(i))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:${mech?'contain':'cover'};border-radius:5px;background:${mech?'#fff':'var(--field)'};${libRotCss(i)}"><b style="font-size:12.5px">${esc(i.name)}</b><span style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:18px"><span>${esc(mech&&!cus?(i.mtype||'')+(i.code?' · '+i.code:''):i.code||'')}${i.pend?' · само тук':''}</span>${!fab&&i.grain?'<span title="Със шарка — не се върти в разкроя" style="width:18px;height:18px;border-radius:50%;background:var(--accent);color:#1a1a1a;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none">✓</span>':''}</span></button>`).join(''):`<p class="note">${A.items.length?'Няма декори по това търсене.':(cus?'Още няма нищо в този таб — направи папка (+ Папка) и натисни „+ Добави“.':libMode==='mech'?'Още няма механизми в тази папка — натисни „+ Механизъм“, избери снимка и „Запази“.':libMode==='fab'?'Още няма платове — направи папка и натисни „+ Плат“.':'Още няма декори — натисни „+ Декор“.')}</p>`;
   const it=A.items.find(i=>i.id===libOpenId),D=$('#libDet');if(!it){D.hidden=true;return}D.hidden=false;
   if(mech){D.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><img src="${esc(libImg(it))}" alt="" style="width:180px;height:180px;object-fit:contain;border-radius:6px;background:#fff"><div style="display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1">
-      <b>${esc(it.name)}</b><span class="note" style="margin:0">${esc(fName(it.folder))} · ${esc(it.mtype||'')}${it.code?' · код '+esc(it.code):''}${+it.w>0?' · за шкаф '+fmt(it.w)+' мм':''}</span>
+      <b>${esc(it.name)}</b><span class="note" style="margin:0">${esc(fName(it.folder))}${cus?'':' · '+esc(it.mtype||'')}${it.code?' · код '+esc(it.code):''}${+it.w>0?' · за шкаф '+fmt(it.w)+' мм':''}</span>
       <details ${libEditOpen?'open':''} id="libEd" style="border:1px solid var(--line);border-radius:6px;padding:6px 8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">✎ Редактирай</summary>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;font-size:12px">
         <label>Име<input id="leN" value="${esc(it.name)}"></label><label>Код<input id="leC" value="${esc(it.code||'')}"></label>
         <label>Папка<select id="leF">${A.folders.map(f=>`<option value="${esc(f)}" ${f===it.folder?'selected':''}>${esc(fName(f))}</option>`).join('')}</select></label>
-        <label>Вид<select id="leT">${MTYPES.map(t=>`<option ${t===it.mtype?'selected':''}>${t}</option>`).join('')}</select></label>
-        <label>За шкаф, мм (ширина)<input id="leW" type="number" value="${+it.w||''}"></label>
+        ${cus?`<input id="leT" type="hidden" value=""><input id="leW" type="hidden" value="0">`:`<label>Вид<select id="leT">${MTYPES.map(t=>`<option ${t===it.mtype?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label>За шкаф, мм (ширина)<input id="leW" type="number" value="${+it.w||''}"></label>`}
         <label>Нова снимка (по желание)<input id="leI" type="file" accept="image/*"></label>
         <div style="display:flex;align-items:end"><button class="btn sm primary" id="leSave">Запази промените</button></div></div></details>
-      <span class="note" style="margin:0">Слага се в шкаф от таба „Механизми за вграждане“ вляво — маркираш шкафа и цъкаш механизма.</span>
+      ${cus?'':'<span class="note" style="margin:0">Слага се в шкаф от таба „Механизми за вграждане“ вляво — маркираш шкафа и цъкаш механизма.</span>'}
       <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-ldel="${esc(it.id)}">Изтрий от библиотеката</button>${it.pend?`<button class="btn sm" id="libRetry">Качи пак</button>`:''}</div></div></div>`;return}
   if(fab){const U=P.cabinets.filter(c=>c.type==='bed'&&c.bClad==='uph'||c.type==='hboard'&&(c.hbType==='uph'||c.hbType==='uphP'));
     D.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap"><img src="${esc(libImg(it))}" alt="" style="width:180px;height:180px;object-fit:cover;border-radius:6px"><div style="display:flex;flex-direction:column;gap:6px;min-width:220px;flex:1">
@@ -4777,11 +4781,11 @@ function renderLib(){const mech=libMode==='mech';$('#libMM').classList.toggle('o
     <span class="note" style="margin:0">Снимката се завърта сама — няма значение как е качена. В 3D фладерът върви по дължината на детайла (първия размер); за отделен детайл — бутона ⇄ в „Детайли“.</span>
     <span style="font-size:12.5px">Сложи на материала${nRooms()>1?` в стая <b>„${esc(P.rooms[P.ri|0].name)}“</b>`:''}:</span><div style="display:flex;gap:6px;flex-wrap:wrap">${mats.map(m=>`<button class="btn sm" data-lapply="${esc(m.id)}">${esc(m.name)}${m.dec===it.id?' ✓':''}</button>`).join('')}</div>
     <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-ldel="${esc(it.id)}">Изтрий от библиотеката</button>${it.pend?`<button class="btn sm" id="libRetry">Качи пак</button>`:''}</div></div></div>`}
-function libFormHtml(){const A=libView();if(libMode==='mech')return `<b style="grid-column:1/-1">Нов механизъм</b>
+function libFormHtml(){const A=libView(),cus=libCus();if(libMode==='mech'||cus)return `<b style="grid-column:1/-1">${cus?'Нов запис — '+esc(libMode.slice(2)):'Нов механизъм'}</b>
   <label>Папка<select id="lfF">${A.folders.map(f=>`<option value="${esc(f)}" ${f===libF?'selected':''}>${esc(fName(f))}</option>`).join('')}</select></label>
   <label>Име<input id="lfN" placeholder="напр. Бутилиера 150"></label><label>Код<input id="lfC" placeholder="напр. 545.11.150"></label>
-  <label>Вид<select id="lfT">${MTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
-  <label>За шкаф, мм (ширина)<input id="lfW" type="number" placeholder="напр. 150"></label><input id="lfSL" type="hidden" value="0"><input id="lfSW" type="hidden" value="0"><select id="lfD" hidden><option value="h">h</option></select>
+  ${cus?`<input id="lfT" type="hidden" value=""><input id="lfW" type="hidden" value="0">`:`<label>Вид<select id="lfT">${MTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+  <label>За шкаф, мм (ширина)<input id="lfW" type="number" placeholder="напр. 150"></label>`}<input id="lfSL" type="hidden" value="0"><input id="lfSW" type="hidden" value="0"><select id="lfD" hidden><option value="h">h</option></select>
   <label>Снимка (не е задължителна)<input id="lfI" type="file" accept="image/*"></label>
   <div style="grid-column:1/-1;display:flex;gap:6px"><button class="btn primary sm" id="lfSave">Запази</button><button class="btn sm" id="lfX">Откажи</button></div>`;
   if(libMode==='fab')return `<b style="grid-column:1/-1">Нов плат</b>
@@ -4810,8 +4814,11 @@ async function libApply(it,mid,quiet){const m=P.materials.find(q=>q.id===mid);if
     P.example=false;changed(true);renderLib();if(!quiet)toast(`„${m.name}“ — ${it.name}`)};img.onerror=()=>toast('Снимката не се зареди (няма интернет?)');img.src=src}
 $('#bLib').onclick=()=>{open('#ovLib');libMsg(libTok()?'':'Декорите се пазят на това устройство; за да отиват и на другите — „⚙ Синхронизация“ (веднъж).');renderLib();libLoad().then(()=>{renderLib();libMsg(libTok()?'':'Декорите се пазят на това устройство; за да отиват и на другите — „⚙ Синхронизация“ (веднъж).');if(libTok()&&(libLocal().items||[]).some(q=>q.pend))libPush()})}; /* чакащите се качват сами при отваряне */
 $('#libQ').oninput=renderLib;
-$('#libAddF').onclick=()=>{const n=(prompt('Име на новата папка (напр. Невилс):')||'').trim();if(!n)return;const fn=(libMode==='fab'?FABP:libMode==='mech'?MECHP:'')+n;const L=libLocal();L.folders=[...new Set([...(L.folders||[]),fn])];libLocalSet(L);libF=fn;renderLib();libPush()};
+$('#libAddF').onclick=()=>{const n=(prompt('Име на новата папка (напр. Невилс):')||'').trim();if(!n)return;const fn=libPre()+n;const L=libLocal();L.folders=[...new Set([...(L.folders||[]),fn])];libLocalSet(L);libF=fn;renderLib();libPush()};
 $('#libMD').onclick=()=>{libPick=null;libMode='dec';libOpenId=null;$('#libForm').hidden=true;renderLib()};$('#libMF').onclick=()=>{libMode='fab';libOpenId=null;$('#libForm').hidden=true;renderLib()};$('#libMM').onclick=()=>{libPick=null;libMode='mech';libOpenId=null;renderLib()};
+$('#libTabsX').onclick=e=>{const b=e.target.closest('[data-ltab]');if(!b)return;libPick=null;libMode='t:'+b.dataset.ltab;libOpenId=null;libF='';$('#libForm').hidden=true;renderLib()};
+$('#libAddTab').onclick=()=>{const n=(prompt('Име на новия таб (напр. Дръжки, Осветление):')||'').trim().replace(/\//g,'-');if(!n)return;if(['Декори','Тапицерии','Механизми за вграждане'].includes(n)||libTabs().includes(n)){toast('Такъв таб вече има');return}
+  const f=(prompt('Първа папка в таба:','Общи')||'Общи').trim().replace(/\//g,'-')||'Общи',fn=TABP+n+'/'+f,L=libLocal();L.folders=[...new Set([...(L.folders||[]),fn])];libLocalSet(L);libPick=null;libMode='t:'+n;libF=fn;libOpenId=null;$('#libForm').hidden=true;renderLib();libPush()};
 $('#libAdd').onclick=()=>{if(!libView().folders.length){toast('Първо направи папка (+ Папка)');return}const F=$('#libForm');F.innerHTML=libFormHtml();F.hidden=false;$('#libDet').hidden=true;$('#lfN').focus()};
 $('#libForm').addEventListener('click',e=>{if(e.target.id==='lfSave')libAddSave();if(e.target.id==='lfX')$('#libForm').hidden=true});
 $('#ovLib').addEventListener('click',e=>{const f=e.target.closest('[data-lf]');if(f){libF=f.dataset.lf;renderLib();return}
