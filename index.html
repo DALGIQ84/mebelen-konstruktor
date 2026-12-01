@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Фрезовки — DXF със слой за всеки инструмент</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Фрезовки DXF — без дублиран контур</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -4825,8 +4825,8 @@ function frezDXF(W,H,fz){ /* нулата — долу вляво, X — шир�
   const lines=(lay,xs)=>{for(const x of xs)e.push('0','LINE','8',lay,'10',r(x),'20','0','30','0','11',r(x),'21',r(H),'31','0')};
   rect('FRONT',0,0,W,H);
   if(/Рамка|стъкло/.test(ty)){if(W-2*fw<10||H-2*fw<10)return null;
-    if(/стъкло/.test(ty))rect('PROREZ_SKVOZNO',fw,fw,W-fw,H-fw);else{rect(`35MM_DZHOB_${fd}mm`,fw+2,fw+2,W-fw-2,H-fw-2);rect(`6MM_DOCHISTVANE_${fd}mm`,fw,fw,W-fw,H-fw)} /* Ø35 — 2 мм навътре (62), Ø6 — на ръба на джоба (60) */
-    if(/фаска/.test(ty))rect('V90_FASKA_1.5mm',fw,fw,W-fw,H-fw)}
+    if(/стъкло/.test(ty))rect('PROREZ_SKVOZNO',fw,fw,W-fw,H-fw);else{rect(`35MM_DZHOB_${fd}mm`,fw+2,fw+2,W-fw-2,H-fw-2);rect(/фаска/.test(ty)?`6MM_${fd}mm_+_V90_1.5mm`:`6MM_DOCHISTVANE_${fd}mm`,fw,fw,W-fw,H-fw)} /* контурът на 60 — веднъж, за Ø6 и за V90 */ /* Ø35 — 2 мм навътре (62), Ø6 — на ръба на джоба (60) */
+    if(/фаска/.test(ty)&&/стъкло/.test(ty))rect('V90_FASKA_1.5mm',fw,fw,W-fw,H-fw)}
   else if(/V-канал/.test(ty)){const n=Math.max(1,Math.floor(W/fw));lines(`V90_KANALI_${fd}mm`,[...Array(n-1)].map((_,i)=>(i+1)*W/n))}
   else if(/Профил/.test(ty))rect(`PROFIL_RAB_${fd}mm`,0,0,W,H);
   else if(/дръжка/.test(ty)){const hw=fw>=W-20?W:fw;rect(`DRAZHKA_${fd}mm`,(W-hw)/2,H-30,(W+hw)/2,H)}
@@ -4846,7 +4846,7 @@ function frezFiles(scope){ /* всички МДФ фронтове с фрезо
       const key=fz.name+'|'+W+'x'+H;const g=G.get(key)||{fz,W,H,n:0,cabs:new Set()};g.n++;g.cabs.add(k.name||'шкаф');G.set(key,g)}}
   const files=[],list=[];for(const g of G.values()){const dx=frezDXF(g.W,g.H,g.fz);if(!dx)continue;
     files.push({name:`${g.fz.name.replace(/[\\/:*?"<>|]/g,'-')} ${g.W}x${g.H} - ${g.n} бр.dxf`,text:dx});list.push(`${g.fz.name}\t${g.W} x ${g.H}\t${g.n} бр\t${[...g.cabs].join(', ')}`)}
-  if(files.length)files.push({name:'_списък.txt',text:'Модел\tШирина x височина\tБрой\tШкафове\n'+list.join('\n')+(smooth.length?`\n\nГладки (под минималния размер): ${smooth.join(', ')}`:'')+'\n\nНула — долу вляво на фронта. X — ширина, Y — височина. Слоевете: FRONT — контурът; останалите — инструмент и дълбочина (35MM_DZHOB_4mm — джоб с Ø35, 2 мм навътре; 6MM_DOCHISTVANE_4mm — дочистване с Ø6 по ръба на джоба; V90_FASKA_1.5mm — фаска V90).\n'});
+  if(files.length)files.push({name:'_списък.txt',text:'Модел\tШирина x височина\tБрой\tШкафове\n'+list.join('\n')+(smooth.length?`\n\nГладки (под минималния размер): ${smooth.join(', ')}`:'')+'\n\nНула — долу вляво на фронта. X — ширина, Y — височина. Слоевете: FRONT — контурът; останалите — инструмент и дълбочина (35MM_DZHOB_4mm — джоб с Ø35, 2 мм навътре; 6MM_4mm_+_V90_1.5mm — един контур по ръба на джоба: дочистване с Ø6 и фаска V90).\n'});
   return files}
 function frezOf(k){const id=k&&k.frez;if(!id)return null;try{return libAll().items.find(i=>i.id===id&&String(i.folder||'').startsWith('Фрезовки/'))||null}catch(e){return null}} /* фрезовката на МДФ фронтовете на шкафа */
 function isFront(p){return p.kind==='door'||/^Чело(?! вътр)/.test(p.name||'')}
