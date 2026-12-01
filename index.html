@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.01 · Сдвоен детайл — ивиците се показват веднага</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.01 · Сдвоен детайл — късата ивица между дългите</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1425,7 +1425,7 @@ function buildRaw(k){
     if(k.dbT!=='strip')P2(v?'Сдвоен детайл — задна':'Сдвоен детайл — долна',L,B,BX(0,L,0,B,0,t));
     else{const fr=true,bk=E==='fb'||E==='all',sd=E==='fs'||E==='all',b0=bk?sw:0,b1=B-sw;
       P2('Сдвоен — ивица (дълга)',L,sw,BX(0,L,B-sw,B,0,t));if(bk)P2('Сдвоен — ивица (дълга)',L,sw,BX(0,L,0,sw,0,t));
-      if(sd)for(const x of[0,L-sw])P2('Сдвоен — ивица (къса)',b1-b0,sw,BX(x,x+sw,b0,b1,0,t))}
+      if(sd){const nL=bk?2:1,ls=(B+ov)-nL*(sw+ov)-ov; /* късата — между дългите, от плоскостта с надмярка: 620 − 2 × 100 = 420 */for(const x of[0,L-sw])P2('Сдвоен — ивица (къса)',ls,sw,BX(x,x+sw,b0,b1,0,t))}}
     warn.push(`Сдвоен детайл ${fmt(L)} × ${fmt(B)} × ${fmt(2*t)} мм (готов размер). Всеки детайл е с +${ov} мм надмярка — лепи се и се подрязва. Кантът — от таблицата „Детайли“, според случая.`);
     finishParts(k,parts);return{parts,warn,Dk:k.D}}
   if(k.type==='wshelf'){ // рафт(ове) на стената — на скрити конзоли
