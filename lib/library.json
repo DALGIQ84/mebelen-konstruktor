@@ -300,6 +300,21 @@
    "rot": 0,
    "noimg": true,
    "img": ""
+  },
+  {
+   "id": "btstht7",
+   "ts": 1796150194600,
+   "folder": "Егер",
+   "name": "Прахово Сиво",
+   "code": "U732",
+   "w": 1000,
+   "sl": 2800,
+   "sw": 2070,
+   "dir": "h",
+   "ar": 0.5625,
+   "grain": false,
+   "rot": 90,
+   "img": "lib/img/btstht7.jpg"
   }
  ]
 }
