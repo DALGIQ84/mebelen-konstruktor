@@ -315,6 +315,21 @@
    "grain": false,
    "rot": 90,
    "img": "lib/img/btstht7.jpg"
+  },
+  {
+   "id": "61p6qgr",
+   "ts": 1796151499068,
+   "folder": "Егер",
+   "name": "Бетон Чикаго светлосив",
+   "code": "Бетон Чикаго светлосив",
+   "w": 1000,
+   "sl": 2800,
+   "sw": 2070,
+   "dir": "v",
+   "ar": 0.5625,
+   "grain": false,
+   "rot": 0,
+   "img": "lib/img/61p6qgr.jpg"
   }
  ]
 }
