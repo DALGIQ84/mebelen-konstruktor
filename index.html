@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Фрезовка и при свободните детайли</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Фрезовка и на завършващата страница</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -4833,20 +4833,20 @@ function paintPick(cb,cur){ /* прозорче: карета RAL с търсе�
   o.querySelector('#ppOk').onclick=()=>{const h=ncsHex(C.value);if(!h){toast('Невалиден NCS код — напр. S 1050-Y90R');return}let v=C.value.trim().toUpperCase();if(!/^S /.test(v)&&/^\d/.test(v))v='S '+v;cb('NCS '+v,h,'');close()};
   setTimeout(()=>o.querySelector('#ppQ').focus(),50)}
 function frezDraw(g,k,p,M){ /* фрезовката като релеф: рамка + вдлъбнат пълнеж, V-канали, профил по ръба, дръжка, за стъкло */
-  const fz=frezOf(k);if(!fz||!p.box)return false;const ax=frezWH(p)[2];if(ax==='x')return false;const hz=ax==='z'; /* хоризонтален детайл — лицето е отгоре */
-  const b=p.box,[x0,x1,y0,y1,z0,z1]=hz?[b[0],b[1],b[4],b[5],b[2],b[3]]:b,W=x1-x0,H=z1-z0,T=y1-y0;if(T>45||W<T||H<T)return false;
+  const fz=frezOf(k);if(!fz||!p.box)return false;const ax=frezWH(p)[2],hz=ax==='z',hx=ax==='x',two=hx; /* хоризонтален — лицето отгоре; странично (завършваща страница) — релеф от двете страни, коя е видимата зависи от мястото */
+  const b=p.box,[x0,x1,y0,y1,z0,z1]=hz?[b[0],b[1],b[4],b[5],b[2],b[3]]:hx?[b[2],b[3],b[0],b[1],b[4],b[5]]:b,W=x1-x0,H=z1-z0,T=y1-y0;if(T>45||W<T||H<T)return false;
   const ty=fz.mtype||'',fw=Math.max(8,+fz.w||70),fd=Math.min(T-3,Math.max(1,+fz.fd||6)),mn=+fz.fmin||0;if(/Гладък/.test(ty)||(mn&&Math.min(W,H)<mn))return false;
-  const col=mat(p.m).color||'#f1efe9',mm=meshMat(col),dk=meshMat('#'+new THREE.Color(col).multiplyScalar(.62).getHexString()),cx=(x0+x1)/2,cz=(z0+z1)/2;
-  const B=(w,h,d,ax,az,ay,m)=>{const S=v=>Math.max(.0005,v*M),o=hz?boxAt(g,S(w),S(d),S(h),ax*M,ay*M,az*M,m):boxAt(g,S(w),S(h),S(d),ax*M,az*M,ay*M,m);o.userData.cab=k.id;o.userData.key=p.key;return o};
+  const col=mat(p.m).color||'#f1efe9',mm=meshMat(col),dk=meshMat('#'+new THREE.Color(col).multiplyScalar(.5).getHexString()),cx=(x0+x1)/2,cz=(z0+z1)/2;
+  const B=(w,h,d,ax,az,ay,m)=>{const S=v=>Math.max(.0005,v*M),o=hz?boxAt(g,S(w),S(d),S(h),ax*M,ay*M,az*M,m):hx?boxAt(g,S(d),S(h),S(w),ay*M,az*M,ax*M,m):boxAt(g,S(w),S(h),S(d),ax*M,az*M,ay*M,m);o.userData.cab=k.id;o.userData.key=p.key;return o};
   if(/Рамка|стъкло/.test(ty)){if(W<2*fw+30||H<2*fw+30)return false;const gl=/стъкло/.test(ty),fT=gl?T:fd,fy=y1-fT/2;
-    if(gl)B(W-2*fw+16,H-2*fw+16,4,cx,cz,y0+6,new THREE.MeshPhysicalMaterial({color:0xcfe6ee,transparent:true,opacity:.35,roughness:.05}));else B(W,H,T-fd,cx,cz,y0+(T-fd)/2,mm);
-    B(fw,H,fT,x0+fw/2,cz,fy,mm);B(fw,H,fT,x1-fw/2,cz,fy,mm);B(W-2*fw,fw,fT,cx,z0+fw/2,fy,mm);B(W-2*fw,fw,fT,cx,z1-fw/2,fy,mm);
-    if(!gl){for(const[a,b2,c2,d2]of[[W-2*fw,1.2,cx,z0+fw],[W-2*fw,1.2,cx,z1-fw]])B(a,b2,1,c2,d2,y1-fd+.5,dk);for(const xx of[x0+fw,x1-fw])B(1.2,H-2*fw,1,xx,cz,y1-fd+.5,dk)}
+    if(gl)B(W-2*fw+16,H-2*fw+16,4,cx,cz,y0+6,new THREE.MeshPhysicalMaterial({color:0xcfe6ee,transparent:true,opacity:.35,roughness:.05}));else B(W,H,T-(two?2:1)*fd,cx,cz,two?(y0+y1)/2:y0+(T-fd)/2,mm);
+    for(const[fy2,lin]of two&&!gl?[[fy,y1-fd+.5],[y0+fT/2,y0+fd-.5]]:[[fy,y1-fd+.5]]){B(fw,H,fT,x0+fw/2,cz,fy2,mm);B(fw,H,fT,x1-fw/2,cz,fy2,mm);B(W-2*fw,fw,fT,cx,z0+fw/2,fy2,mm);B(W-2*fw,fw,fT,cx,z1-fw/2,fy2,mm);
+    if(!gl){for(const[a,b2,c2,d2]of[[W-2*fw,2.5,cx,z0+fw],[W-2*fw,2.5,cx,z1-fw]])B(a,b2,1,c2,d2,lin,dk);for(const xx of[x0+fw,x1-fw])B(2.5,H-2*fw,1,xx,cz,lin,dk)}}
     return true}
   B(W,H,T,cx,cz,(y0+y1)/2,mm);
-  if(/V-канал/.test(ty)){const n=Math.max(1,Math.floor(W/fw));for(let i=1;i<n;i++)B(3,H,1,x0+i*W/n,cz,y1+.3,dk)}
-  else if(/Профил/.test(ty)){const e=Math.min(12,fw);B(W-2*e,1.5,1,cx,z0+e,y1+.3,dk);B(W-2*e,1.5,1,cx,z1-e,y1+.3,dk);B(1.5,H-2*e,1,x0+e,cz,y1+.3,dk);B(1.5,H-2*e,1,x1-e,cz,y1+.3,dk)}
-  else if(/дръжка/.test(ty)){const hw=fw>=W-20?W:fw;B(hw,25,1,cx,z1-14,y1+.3,dk)}
+  const ys=two?[y1+.3,y0-.3]:[y1+.3];for(const yy of ys){if(/V-канал/.test(ty)){const n=Math.max(1,Math.floor(W/fw));for(let i=1;i<n;i++)B(3,H,1,x0+i*W/n,cz,yy,dk)}
+  else if(/Профил/.test(ty)){const e=Math.min(12,fw);B(W-2*e,1.5,1,cx,z0+e,yy,dk);B(W-2*e,1.5,1,cx,z1-e,yy,dk);B(1.5,H-2*e,1,x0+e,cz,yy,dk);B(1.5,H-2*e,1,x1-e,cz,yy,dk)}
+  else if(/дръжка/.test(ty)){const hw=fw>=W-20?W:fw;B(hw,25,1,cx,z1-14,yy,dk)}}
   return true}
 /* ---------- DXF за фрезовките: фронтът + векторите по слоеве (инструмент и дълбочина); G-кода го прави потребителят в Aspire ---------- */
 function frezDXF(W,H,fz){ /* нулата — долу вляво, X — ширина, Y — височина */
