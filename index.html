@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Обща фрезовка — един фронт за няколко</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Обща фрезовка — един детайл в разкроя</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1881,8 +1881,12 @@ function fcutOf(k,W,h){ // скосявания на панела: по хори
   return o}
 const fcAng=q=>q.x>0&&q.y>0?Math.round(Math.atan2(q.y,q.x)*180/Math.PI*10)/10:'';
 function rows(list,forTable,withAlu){
-  const map=new Map();
-  for(const k of list){for(const p of build(k).parts){
+  const map=new Map(),ids=new Set(list.map(q=>q.id)),gDone=new Set();if(typeof fzClear==='function')fzClear();
+  for(const k of list){const fz=k.fzG&&frezOf(k),R=fz&&/Рамка/.test(fz.mtype||'')?fzRect(k):null,extra=[]; /* обща фрезовка: челата излизат като един детайл — фрезова се цял и после се прерязва */
+    if(R&&!gDone.has(k.fzG)&&R.list.map(e=>e.q).find(q=>ids.has(q.id))===k){gDone.add(k.fzG);const W=Math.round(R.U1-R.U0),H=Math.round(R.Z1-R.Z0),cnt=new Map();for(const e of R.list){const s2=Math.round(e.u1-e.u0)+'×'+Math.round(e.z1-e.z0);cnt.set(s2,(cnt.get(s2)||0)+1)}
+      extra.push({name:'Общ фронт (фрезован)',L:H,Wd:W,m:k.mf,e:[0,0,0,0],box:null,kind:'door',cnote:`фрез. ${fz.name} · после се реже на ${R.list.length} части: `+[...cnt].map(([a,n])=>a+(n>1?' ('+n+')':'')).join(', ')+' · кант след рязане'+(mat(k.mf).decN?' · боя '+mat(k.mf).decN:'')})}
+    for(const p of [...build(k).parts,...extra]){
+    if(R&&p.box&&!p.hidden&&frezPart(k,p)&&mat(p.m).mdf&&frezWH(p)[2]==='y')continue; /* челото е в общия фронт */
     if(p.kind==='hw'||p.kind==='appl'||p.kind==='vis'||p.kind==='virt')continue;if((p.kind==='alu'||p.kind==='glass')&&!forTable&&!withAlu)continue; // профил и стъкло — не за разкроя на плоскости
     const asym=p.e&&p.e[2]!==p.e[3]&&(p.e[0]||p.e[1]),tag=p.sd&&(forTable&&scope==='cab'||asym&&/^Страница/.test(p.name))?' ('+(p.sd==='L'?'лява':'дясна')+')':'', /* страници с несиметричен кант — в разкроя лява и дясна поотделно */ovKey=tag?p.name+'|'+p.sd:p.name;
     const type=(P.settings.cabInType&&scope==='all'?k.name+' ':'')+p.name+(p.fp&&k.type==='wpanel'?' (скосен)':'')+tag;
