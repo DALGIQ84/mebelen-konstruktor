@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Обща фрезовка — един детайл в разкроя</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Скосено чело с МДФ — формата в 3D</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2570,7 +2570,7 @@ function rebuild3D(){if(typeof fzClear==='function')fzClear();
     for(const p of topHoles(k,build(k).parts)){if(p.hid3d)continue;
       if(p.kind==='appl'){applFront(g,p,M,k.id);continue}
       if((!showDoors||(k.hideD&&!noHideD))&&(p.kind==='door'||p.kind==='alu'||p.kind==='glass')&&!p.gsh)continue; // скрити врати — само за картинката
-      if(k.frez&&frezPart(k,p)&&mat(p.m).mdf&&frezDraw(g,k,p,M,selCol,lineCol))continue; /* МДФ фронт с фрезовка — истински релеф */
+      if(k.frez&&frezPart(k,p)&&mat(p.m).mdf&&!p.fp&&!p.sp&&!p.pl&&!p.fr&&!p.gp&&!p.shp&&!p.tilt&&frezDraw(g,k,p,M,selCol,lineCol))continue; /* скосен/заоблен в „Детайли“ — истинската форма */ /* МДФ фронт с фрезовка — истински релеф */
       const [x0,x1,y0,y1,z0,z1]=p.box;
       if(p.kind==='virt'||p.noDraw)continue; // виртуален делител — само помощна линия; цял гръб, показан изрязан
       const gc=p.kind==='glass'?GLCOL[p.glc||String(p.m).replace('__glass_','')]:null,pm=gc&&p.glc&&p.glc!=='clear'?{...mat(p.m),color:gc[1]}:mat(p.m),op=p.kind==='glass'?(gc?gc[2]:.3):1,tx=p.kind!=='hw'&&!p.fr&&!p.pl&&!p.sp&&!((p.tilt||p.shp)&&p.fp)&&pm.tex;
@@ -4867,11 +4867,12 @@ function frezDraw(g,k,p,M,selCol='#cf8f00',lineCol='#5a6870'){ /* фрезовк
   else if(/дръжка/.test(ty)){const hw=fw>=W-20?W:fw;B(hw,25,1,cx,z1-14,yy,dk)}}
   return OUT()}
 /* ---------- DXF за фрезовките: фронтът + векторите по слоеве (инструмент и дълбочина); G-кода го прави потребителят в Aspire ---------- */
-function frezDXF(W,H,fz,cuts){ /* нулата — долу вляво, X — ширина, Y — височина */
+function frezDXF(W,H,fz,cuts,shape){ /* нулата — долу вляво, X — ширина, Y — височина */
   const fw=+fz.w||60,fd=+fz.fd||4,ty=fz.mtype||'',r=v=>(Math.round(v*1000)/1000).toString(),e=[];
   const rect=(lay,x0,y0,x1,y1)=>{e.push('0','POLYLINE','8',lay,'66','1','70','1','10','0','20','0','30','0');for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])e.push('0','VERTEX','8',lay,'10',r(x),'20',r(y),'30','0');e.push('0','SEQEND','8',lay)};
   const lines=(lay,xs)=>{for(const x of xs)e.push('0','LINE','8',lay,'10',r(x),'20','0','30','0','11',r(x),'21',r(H),'31','0')};
-  rect('FRONT',0,0,W,H);if(cuts)for(const c of cuts)rect('CHASTI_REZ',c[0],c[1],c[2],c[3]); /* общ фронт — контурите на частите, за рязане след фрезоване */
+  const poly=(lay,pts)=>{e.push('0','POLYLINE','8',lay,'66','1','70','1','10','0','20','0','30','0');for(const[x,y]of pts)e.push('0','VERTEX','8',lay,'10',r(x),'20',r(y),'30','0');e.push('0','SEQEND','8',lay)};
+  if(shape)poly('FRONT',shape);else rect('FRONT',0,0,W,H);if(cuts)for(const c of cuts)rect('CHASTI_REZ',c[0],c[1],c[2],c[3]); /* общ фронт — контурите на частите, за рязане след фрезоване */
   if(/Рамка|стъкло/.test(ty)){if(W-2*fw<10||H-2*fw<10)return null;
     if(/стъкло/.test(ty))rect('PROREZ_SKVOZNO',fw,fw,W-fw,H-fw);else{rect(`35MM_DZHOB_${fd}mm`,fw+2,fw+2,W-fw-2,H-fw-2);rect(/фаска/.test(ty)?`6MM_${fd}mm_+_V90_1.5mm`:`6MM_DOCHISTVANE_${fd}mm`,fw,fw,W-fw,H-fw)} /* контурът на 60 — веднъж, за Ø6 и за V90 */ /* Ø35 — 2 мм навътре (62), Ø6 — на ръба на джоба (60) */
     if(/фаска/.test(ty)&&/стъкло/.test(ty))rect('V90_FASKA_1.5mm',fw,fw,W-fw,H-fw)}
@@ -4894,9 +4895,10 @@ function frezFiles(scope){ /* всички МДФ фронтове с фрезо
       for(const p of parts)if(frezPart(k,p)&&mat(p.m).mdf&&p.box&&!p.hidden&&frezWH(p)[2]!=='y'){}continue}
     for(const p of parts){if(!frezPart(k,p)||!mat(p.m).mdf||!p.box||p.hidden)continue;const wh=frezWH(p),W=Math.round(wh[0]),H=Math.round(wh[1]);
       if(+fz.fmin&&Math.min(W,H)<+fz.fmin){smooth.push(W+'x'+H);continue}if(/Гладък/.test(fz.mtype||''))continue;
-      const key=fz.name+'|'+W+'x'+H;const g=G.get(key)||{fz,W,H,n:0,cabs:new Set()};g.n++;g.cabs.add(k.name||'шкаф');G.set(key,g)}}
-  const files=[],list=[];for(const g of G.values()){const dx=frezDXF(g.W,g.H,g.fz,g.cuts);if(!dx)continue;
-    files.push({name:`${g.fz.name.replace(/[\\/:*?"<>|]/g,'-')} ${g.cuts?'ОБЩ ':''}${g.W}x${g.H} - ${g.cuts?g.parts+' части':g.n+' бр'}.dxf`,text:dx});list.push(`${g.fz.name}\t${g.W} x ${g.H}\t${g.cuts?'общ фронт, '+g.parts+' части':g.n+' бр'}\t${[...g.cabs].join(', ')}`)}
+      const shp=p.fp&&frezWH(p)[2]==='y'?p.fp.map(([u,v])=>[Math.round((u-p.box[0])*10)/10,Math.round((v-p.box[4])*10)/10]):null; /* скосен/заоблен фронт — истинският контур */
+      const key=fz.name+'|'+W+'x'+H+(shp?'|'+JSON.stringify(shp):'');const g=G.get(key)||{fz,W,H,n:0,cabs:new Set(),shape:shp};g.n++;g.cabs.add(k.name||'шкаф');G.set(key,g)}}
+  const files=[],list=[];for(const g of G.values()){const dx=frezDXF(g.W,g.H,g.fz,g.cuts,g.shape);if(!dx)continue;
+    files.push({name:`${g.fz.name.replace(/[\\/:*?"<>|]/g,'-')} ${g.cuts?'ОБЩ ':''}${g.shape?'ФИГУРЕН ':''}${g.W}x${g.H} - ${g.cuts?g.parts+' части':g.n+' бр'}.dxf`,text:dx});list.push(`${g.fz.name}\t${g.W} x ${g.H}\t${g.cuts?'общ фронт, '+g.parts+' части':g.n+' бр'}\t${[...g.cabs].join(', ')}`)}
   if(files.length)files.push({name:'_списък.txt',text:'Модел\tШирина x височина\tБрой\tШкафове\n'+list.join('\n')+(smooth.length?`\n\nГладки (под минималния размер): ${smooth.join(', ')}`:'')+'\n\nНула — долу вляво на фронта. X — ширина, Y — височина. Слоевете: FRONT — контурът; останалите — инструмент и дълбочина (35MM_DZHOB_4mm — джоб с Ø35, 2 мм навътре; 6MM_4mm_+_V90_1.5mm — един контур по ръба на джоба: дочистване с Ø6 и фаска V90; CHASTI_REZ — при общ фронт: контурите на частите, режат се след фрезоването).\n'});
   return files}
 const FZG={}; /* общ фронт: обединеният правоъгълник на фронтовете от групата — в координатите на шкафа (x по стената, z височина) */
