@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Фрезовка — маркираният шкаф с контур</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Обща фрезовка — един фронт за няколко</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2507,7 +2507,7 @@ function realUV(geo,sx,sy,sz,L,m){
 function meshMat(color,op=1){const key=color+op;return matCache[key]||(matCache[key]=new THREE.MeshStandardMaterial({color,roughness:.85,metalness:0,transparent:op<1,opacity:op}))}
 function disposeTree(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose()})}
 function boxAt(g,len,hgt,dep,cx,cy,cz,m){const mesh=new THREE.Mesh(new THREE.BoxGeometry(len,hgt,dep),m);mesh.position.set(cx,cy,cz);g.add(mesh);return mesh}
-function rebuild3D(){
+function rebuild3D(){if(typeof fzClear==='function')fzClear();
   disposeTree(world);while(world.children.length)world.remove(world.children[0]);wallGroups=[];
   const M=1/1000,R=P.room,dark=isDark();
   const fp=R.open?openFloor(R.pts):R.pts; // отворена стая: подът следва стените
@@ -3004,6 +3004,7 @@ function openCtx(id,x,y){ctx.dataset.door='';if(!(multiSel.size>1&&multiSel.has(
     row('Завърти',[['rot90','90°',on?'откача го от стената':''],['rot180','180°',on?'откача го от стената':'']])+
     (grp.length>1?`<div class="gh" style="padding:2px 8px 6px;color:var(--muted)">избрани ${grp.length} шкафа</div>`:'')+
     ((on||grp.every(q=>q.wall===null))&&!['plinthRun','filler','endPanel','acc'].includes(k.type)?row('Завършваща страница',[['endL','отляво',grp.length>1?'обща за избраните':'цяло платно до пода'],['endR','отдясно',grp.length>1?'обща за избраните':'цяло платно до пода']]):'')+
+    (grp.some(q=>q.frez&&mat(q.mf).mdf)?(grp.some(q=>q.fzG)?it('fzSep','Отделни фрезовки','всеки фронт със своя рамка'):it('fzOne','Обща фрезовка — един фронт',grp.length>1?'фронтовете на избраните шкафове се фрезоват като един, после се разделят':'всички фронтове на шкафа — като един, после се разделят')):'')+
     (grp.some(q=>q.type==='top')?it('splash','Гръб над плота',grp.length>1?'за избраните плотове':'по дължината на плота'):'')+
     (grp.some(q=>q.wall!==null&&q.upper&&!['ubottom','wpanel','wshelf'].includes(q.type))?it('ubot','Цяло дъно отдолу',grp.length>1?'общо под избраните горни':'под този горен шкаф'):'')+
     (grp.some(q=>q.wall!==null&&(BASE.includes(q.type)||q.type==='nstand')&&!q.upper)?it('top','Плот',grp.length>1?'общ за избраните':'за този шкаф'):'')+
@@ -3031,6 +3032,7 @@ ctx.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[
   if(a==='dup'||a==='dupR'||a==='dupL'){ctx.hidden=true;dupDir=a==='dupL'?-1:1;$('#bDup').click();return}
   if(a==='pedit'){openPed(k.id);return}
   if(a==='hideD'||a==='showD'){for(const q of groupOf(k.id))q.hideD=a==='hideD';save();rebuild3D();renderPlan();renderList();return}
+  if(a==='fzOne'||a==='fzSep'){const gs=multiSel.has(k.id)&&multiSel.size>1?[...multiSel].map(cab).filter(Boolean):[k];pushUndo();if(a==='fzOne'){const id=uid(),fz=(gs.find(q=>q.frez)||k).frez;gs.forEach(q=>{q.fzG=id;if(mat(q.mf).mdf)q.frez=q.frez||fz});toast('Обща фрезовка — '+gs.length+' шкаф(а)')}else{const ids=new Set(gs.map(q=>q.fzG).filter(Boolean));P.cabinets.forEach(q=>{if(ids.has(q.fzG))delete q.fzG});toast('Отделни фрезовки')}}
   if(a==='wsOne'||a==='wsSplit'){pushUndo();k.wsDr=a==='wsOne'?'one':'split';toast(a==='wsOne'?'Обща врата — перална и сушилня':'Отделни врати — перална / сушилня')}
   if(a==='wcdOn'||a==='wcdOff'){pushUndo();k.wCD=a==='wcdOn';toast(k.wCD?'Обща врата за долната част и надстройката':'Отделни врати — долна част и надстройка')}
   if(a==='cdLo'||a==='cdHi'||a==='cdOff'){const sp=stackPair(groupOf(k.id).length===2?groupOf(k.id):[k,cdPartner(k)].filter(Boolean));if(!sp)return;pushUndo();
@@ -4832,14 +4834,24 @@ function paintPick(cb,cur){ /* прозорче: карета RAL с търсе�
   if(/^NCS/i.test(cur||'')){tab(true);C.value=cur.replace(/^NCS\s*/i,'');sw()}
   o.querySelector('#ppOk').onclick=()=>{const h=ncsHex(C.value);if(!h){toast('Невалиден NCS код — напр. S 1050-Y90R');return}let v=C.value.trim().toUpperCase();if(!/^S /.test(v)&&/^\d/.test(v))v='S '+v;cb('NCS '+v,h,'');close()};
   setTimeout(()=>o.querySelector('#ppQ').focus(),50)}
+function fzClear(){for(const x in FZG)delete FZG[x]}
 function frezDraw(g,k,p,M,selCol='#cf8f00',lineCol='#5a6870'){ /* фрезовката като релеф: рамка + вдлъбнат пълнеж, V-канали, профил по ръба, дръжка, за стъкло */
   const fz=frezOf(k);if(!fz||!p.box)return false;const ax=frezWH(p)[2],hz=ax==='z',hx=ax==='x',two=hx; /* хоризонтален — лицето отгоре; странично (завършваща страница) — релеф от двете страни, коя е видимата зависи от мястото */
   const b=p.box,[x0,x1,y0,y1,z0,z1]=hz?[b[0],b[1],b[4],b[5],b[2],b[3]]:hx?[b[2],b[3],b[0],b[1],b[4],b[5]]:b,W=x1-x0,H=z1-z0,T=y1-y0;if(T>45||W<T||H<T)return false;
-  const ty=fz.mtype||'',fw=Math.max(8,+fz.w||70),fd=Math.min(T-3,Math.max(1,+fz.fd||6)),mn=+fz.fmin||0;if(/Гладък/.test(ty)||(mn&&Math.min(W,H)<mn))return false;
+  const ty=fz.mtype||'',fw=Math.max(8,+fz.w||70),fd=Math.min(T-3,Math.max(1,+fz.fd||6)),mn=+fz.fmin||0;if(/Гладък/.test(ty)||(mn&&Math.min(W,H)<mn&&!(k.fzG&&fzRect(k))))return false;
   const col=mat(p.m).color||'#f1efe9',mm=meshMat(col),dk=meshMat('#'+new THREE.Color(col).multiplyScalar(.5).getHexString()),cx=(x0+x1)/2,cz=(z0+z1)/2;
   const B=(w,h,d,ax,az,ay,m)=>{const S=v=>Math.max(.0005,v*M),o=hz?boxAt(g,S(w),S(d),S(h),ax*M,ay*M,az*M,m):hx?boxAt(g,S(d),S(h),S(w),ay*M,az*M,ax*M,m):boxAt(g,S(w),S(h),S(d),ax*M,az*M,ay*M,m);o.userData.cab=k.id;o.userData.key=p.key;o.userData.pk=p.key;o.userData.mid=p.m;o.userData.knd=p.kind;return o};
   const OUT=()=>{ /* контурът на целия детайл — маркиране (червено) като при другите детайли */const hiP=pedK===k.id&&(pedSel===p.key||pedMulti.has(p.key)),bb=p.box,gm=new THREE.BoxGeometry((bb[1]-bb[0])*M,(bb[5]-bb[4])*M,(bb[3]-bb[2])*M);
     const ed=new THREE.LineSegments(new THREE.EdgesGeometry(gm),new THREE.LineBasicMaterial({color:hiP?'#b4472c':isSel(k.id)?selCol:lineCol,transparent:true,opacity:isSel(k.id)?1:.45}));ed.position.set((bb[0]+bb[1])/2*M,(bb[4]+bb[5])/2*M,(bb[2]+bb[3])/2*M);g.add(ed);return true};
+  const R=!hz&&!hx?fzRect(k):null;
+  if(R&&/Рамка/.test(ty)){ /* общ фронт: рамката е по обединения правоъгълник, тук — само частта на този фронт */
+    const RW=R.x1-R.x0,RH=R.z1-R.z0;if(RW<2*fw+30||RH<2*fw+30||(mn&&Math.min(RW,RH)<mn)){B(W,H,T,cx,cz,(y0+y1)/2,mm);return OUT()}
+    const px0=R.x0+fw,px1=R.x1-fw,pz0=R.z0+fw,pz1=R.z1-fw,ix0=Math.max(x0,px0),ix1=Math.min(x1,px1),iz0=Math.max(z0,pz0),iz1=Math.min(z1,pz1),fy=y1-fd/2,lin=y1-fd+.5;
+    if(ix0>=ix1||iz0>=iz1){B(W,H,T,cx,cz,(y0+y1)/2,mm);return OUT()}
+    B(W,H,T-fd,cx,cz,y0+(T-fd)/2,mm);
+    if(ix0>x0)B(ix0-x0,H,fd,(x0+ix0)/2,cz,fy,mm);if(ix1<x1)B(x1-ix1,H,fd,(ix1+x1)/2,cz,fy,mm);if(iz0>z0)B(ix1-ix0,iz0-z0,fd,(ix0+ix1)/2,(z0+iz0)/2,fy,mm);if(iz1<z1)B(ix1-ix0,z1-iz1,fd,(ix0+ix1)/2,(iz1+z1)/2,fy,mm);
+    if(px0>x0&&px0<x1)B(2.5,iz1-iz0,1,px0,(iz0+iz1)/2,lin,dk);if(px1>x0&&px1<x1)B(2.5,iz1-iz0,1,px1,(iz0+iz1)/2,lin,dk);if(pz0>z0&&pz0<z1)B(ix1-ix0,2.5,1,(ix0+ix1)/2,pz0,lin,dk);if(pz1>z0&&pz1<z1)B(ix1-ix0,2.5,1,(ix0+ix1)/2,pz1,lin,dk);
+    return OUT()}
   if(/Рамка|стъкло/.test(ty)){if(W<2*fw+30||H<2*fw+30)return false;const gl=/стъкло/.test(ty),fT=gl?T:fd,fy=y1-fT/2;
     if(gl)B(W-2*fw+16,H-2*fw+16,4,cx,cz,y0+6,new THREE.MeshPhysicalMaterial({color:0xcfe6ee,transparent:true,opacity:.35,roughness:.05}));else B(W,H,T-(two?2:1)*fd,cx,cz,two?(y0+y1)/2:y0+(T-fd)/2,mm);
     for(const[fy2,lin]of two&&!gl?[[fy,y1-fd+.5],[y0+fT/2,y0+fd-.5]]:[[fy,y1-fd+.5]]){B(fw,H,fT,x0+fw/2,cz,fy2,mm);B(fw,H,fT,x1-fw/2,cz,fy2,mm);B(W-2*fw,fw,fT,cx,z0+fw/2,fy2,mm);B(W-2*fw,fw,fT,cx,z1-fw/2,fy2,mm);
@@ -4851,11 +4863,11 @@ function frezDraw(g,k,p,M,selCol='#cf8f00',lineCol='#5a6870'){ /* фрезовк
   else if(/дръжка/.test(ty)){const hw=fw>=W-20?W:fw;B(hw,25,1,cx,z1-14,yy,dk)}}
   return OUT()}
 /* ---------- DXF за фрезовките: фронтът + векторите по слоеве (инструмент и дълбочина); G-кода го прави потребителят в Aspire ---------- */
-function frezDXF(W,H,fz){ /* нулата — долу вляво, X — ширина, Y — височина */
+function frezDXF(W,H,fz,cuts){ /* нулата — долу вляво, X — ширина, Y — височина */
   const fw=+fz.w||60,fd=+fz.fd||4,ty=fz.mtype||'',r=v=>(Math.round(v*1000)/1000).toString(),e=[];
   const rect=(lay,x0,y0,x1,y1)=>{e.push('0','POLYLINE','8',lay,'66','1','70','1','10','0','20','0','30','0');for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])e.push('0','VERTEX','8',lay,'10',r(x),'20',r(y),'30','0');e.push('0','SEQEND','8',lay)};
   const lines=(lay,xs)=>{for(const x of xs)e.push('0','LINE','8',lay,'10',r(x),'20','0','30','0','11',r(x),'21',r(H),'31','0')};
-  rect('FRONT',0,0,W,H);
+  rect('FRONT',0,0,W,H);if(cuts)for(const c of cuts)rect('CHASTI_REZ',c[0],c[1],c[2],c[3]); /* общ фронт — контурите на частите, за рязане след фрезоване */
   if(/Рамка|стъкло/.test(ty)){if(W-2*fw<10||H-2*fw<10)return null;
     if(/стъкло/.test(ty))rect('PROREZ_SKVOZNO',fw,fw,W-fw,H-fw);else{rect(`35MM_DZHOB_${fd}mm`,fw+2,fw+2,W-fw-2,H-fw-2);rect(/фаска/.test(ty)?`6MM_${fd}mm_+_V90_1.5mm`:`6MM_DOCHISTVANE_${fd}mm`,fw,fw,W-fw,H-fw)} /* контурът на 60 — веднъж, за Ø6 и за V90 */ /* Ø35 — 2 мм навътре (62), Ø6 — на ръба на джоба (60) */
     if(/фаска/.test(ty)&&/стъкло/.test(ty))rect('V90_FASKA_1.5mm',fw,fw,W-fw,H-fw)}
@@ -4872,14 +4884,21 @@ function zipStore(files){ /* прост ZIP без компресия */
   const cs=cd.reduce((a,b)=>a+b.length,0);return new Blob([...parts,...cd,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0])],{type:'application/zip'})}
 function frezFiles(scope){ /* всички МДФ фронтове с фрезовка — по размер и модел, с брой */
   const ks=scope==='cab'?P.cabinets.filter(c=>c.id===sel):scope==='proj'?(P.rooms||[{}]).flatMap((r,i)=>withRoom(i,()=>P.cabinets.map(k=>({k,parts:build(k).parts})))):P.cabinets.map(k=>({k,parts:build(k).parts}));
-  const G=new Map(),smooth=[];for(const o of ks){const k=o.k||o,parts=o.parts||build(k).parts,fz=frezOf(k);if(!fz)continue;
+  fzClear();const G=new Map(),smooth=[],doneG=new Set();for(const o of ks){const k=o.k||o,parts=o.parts||build(k).parts,fz=frezOf(k);if(!fz)continue;
+    const R=fzRect(k);if(R&&/Рамка/.test(fz.mtype||'')){if(!doneG.has(k.fzG)){doneG.add(k.fzG);const W=Math.round(R.U1-R.U0),H=Math.round(R.Z1-R.Z0),cuts=R.list.map(e=>[e.u0-R.U0,e.z0-R.Z0,e.u1-R.U0,e.z1-R.Z0]);
+      G.set('G'+k.fzG,{fz,W,H,n:1,cabs:new Set(R.list.map(e=>e.q.name||'шкаф')),cuts,parts:R.list.length})}
+      for(const p of parts)if(frezPart(k,p)&&mat(p.m).mdf&&p.box&&!p.hidden&&frezWH(p)[2]!=='y'){}continue}
     for(const p of parts){if(!frezPart(k,p)||!mat(p.m).mdf||!p.box||p.hidden)continue;const wh=frezWH(p),W=Math.round(wh[0]),H=Math.round(wh[1]);
       if(+fz.fmin&&Math.min(W,H)<+fz.fmin){smooth.push(W+'x'+H);continue}if(/Гладък/.test(fz.mtype||''))continue;
       const key=fz.name+'|'+W+'x'+H;const g=G.get(key)||{fz,W,H,n:0,cabs:new Set()};g.n++;g.cabs.add(k.name||'шкаф');G.set(key,g)}}
-  const files=[],list=[];for(const g of G.values()){const dx=frezDXF(g.W,g.H,g.fz);if(!dx)continue;
-    files.push({name:`${g.fz.name.replace(/[\\/:*?"<>|]/g,'-')} ${g.W}x${g.H} - ${g.n} бр.dxf`,text:dx});list.push(`${g.fz.name}\t${g.W} x ${g.H}\t${g.n} бр\t${[...g.cabs].join(', ')}`)}
-  if(files.length)files.push({name:'_списък.txt',text:'Модел\tШирина x височина\tБрой\tШкафове\n'+list.join('\n')+(smooth.length?`\n\nГладки (под минималния размер): ${smooth.join(', ')}`:'')+'\n\nНула — долу вляво на фронта. X — ширина, Y — височина. Слоевете: FRONT — контурът; останалите — инструмент и дълбочина (35MM_DZHOB_4mm — джоб с Ø35, 2 мм навътре; 6MM_4mm_+_V90_1.5mm — един контур по ръба на джоба: дочистване с Ø6 и фаска V90).\n'});
+  const files=[],list=[];for(const g of G.values()){const dx=frezDXF(g.W,g.H,g.fz,g.cuts);if(!dx)continue;
+    files.push({name:`${g.fz.name.replace(/[\\/:*?"<>|]/g,'-')} ${g.cuts?'ОБЩ ':''}${g.W}x${g.H} - ${g.cuts?g.parts+' части':g.n+' бр'}.dxf`,text:dx});list.push(`${g.fz.name}\t${g.W} x ${g.H}\t${g.cuts?'общ фронт, '+g.parts+' части':g.n+' бр'}\t${[...g.cabs].join(', ')}`)}
+  if(files.length)files.push({name:'_списък.txt',text:'Модел\tШирина x височина\tБрой\tШкафове\n'+list.join('\n')+(smooth.length?`\n\nГладки (под минималния размер): ${smooth.join(', ')}`:'')+'\n\nНула — долу вляво на фронта. X — ширина, Y — височина. Слоевете: FRONT — контурът; останалите — инструмент и дълбочина (35MM_DZHOB_4mm — джоб с Ø35, 2 мм навътре; 6MM_4mm_+_V90_1.5mm — един контур по ръба на джоба: дочистване с Ø6 и фаска V90; CHASTI_REZ — при общ фронт: контурите на частите, режат се след фрезоването).\n'});
   return files}
+const FZG={}; /* общ фронт: обединеният правоъгълник на фронтовете от групата — в координатите на шкафа (x по стената, z височина) */
+function fzRect(k){if(!k.fzG)return null;const key=k.fzG+'|'+k.id;if(FZG[key]!==undefined)return FZG[key];const r=+k.rot*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),off=q=>q.x*cs+q.y*sn;
+  let U0=1e9,U1=-1e9,Z0=1e9,Z1=-1e9,list=[];for(const q of P.cabinets){if(q.fzG!==k.fzG||(+q.rot||0)!==(+k.rot||0))continue;for(const p of build(q).parts){if(!p.box||p.hidden||!frezPart(q,p)||!mat(p.m).mdf||frezWH(p)[2]!=='y')continue;const o=off(q);U0=Math.min(U0,o+p.box[0]);U1=Math.max(U1,o+p.box[1]);Z0=Math.min(Z0,p.box[4]);Z1=Math.max(Z1,p.box[5]);list.push({q,p,u0:o+p.box[0],u1:o+p.box[1],z0:p.box[4],z1:p.box[5]})}}
+  const o=off(k);return FZG[key]=list.length>1?{x0:U0-o,x1:U1-o,z0:Z0,z1:Z1,U0,U1,Z0,Z1,list}:null}
 function frezOf(k){const id=k&&k.frez;if(!id)return null;try{return libAll().items.find(i=>i.id===id&&String(i.folder||'').startsWith('Фрезовки/'))||null}catch(e){return null}} /* фрезовката на МДФ фронтовете на шкафа */
 function isFront(p){return p.kind==='door'||/^Чело(?! вътр)/.test(p.name||'')}
 const FRZ_FREE=['wpanel','wshelf','dbl','ubottom','filler','tfill','endPanel','top','splash','plinthRun'];
