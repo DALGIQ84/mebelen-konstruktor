@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.03 · Пълнеж в ъгъла до отдалечен шкаф</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.03 · План — размерите отвън</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -3381,11 +3381,15 @@ function planSvg(){
         else s+=`<line x1="${it.off}" y1="0" x2="${it.off+it.w}" y2="${dd}" style="stroke:#4b5960;stroke-width:1;vector-effect:non-scaling-stroke"/>`}
       else{const cx=it.off+it.w/2,r=it.type==='duct'?Math.max(fs*0.55,it.w/2):fs*0.55;s+=`<circle cx="${cx}" cy="${r+12}" r="${r}" style="fill:${d.color}"/><text x="${cx}" y="${r+12}" dy="0.35em" text-anchor="middle" font-size="${fs*0.65}" font-weight="600" font-family="IBM Plex Sans,sans-serif" transform="rotate(${-deg} ${cx} ${r+12})" style="fill:#fff">${d.mark}</text>`}
     }
-    const ocA=occupancy(i),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))],flip=deg>90||deg<=-90,ty=-R.t-fs*(showDims?(ocU.length?4.4:2.9):0.55);
-    if(showDims){const its=exItems(R.items).filter(q=>q.wall===i);
-      if(its.length)s+=chain([0,w.len,...its.flatMap(q=>isPt(q.type)?[q.off+q.w/2]:[q.off,q.off+q.w])],-R.t-fs*1.1,-1,flip,0,w.len);
-      if(ocU.length)s+=chain([0,w.len,...ocU.flatMap(o=>[o.s0,o.s1])],-R.t-fs*(its.length?2.6:1.1),-1,flip,0,w.len); // горните — извън стаята
-      const oc=ocA.filter(o=>!o.k.upper),bo=blockOcc(i);if(oc.length||bo.length){const md=Math.max(...oc.map(o=>o.front?o.k.D:0),...bo.map(b=>b.dep),300);s+=chain([0,w.len,...oc.flatMap(o=>[o.s0,o.s1]),...bo.flatMap(b=>[b.s0,b.s1])],md+fs*0.9,1,flip,0,w.len)}}
+    const ocA=occupancy(i),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))],flip=deg>90||deg<=-90;
+    const its=showDims?exItems(R.items).filter(q=>q.wall===i):[],oc=ocA.filter(o=>!o.k.upper),bo=blockOcc(i);
+    /* всички размери — отвън: най-близо долните шкафове, после горните, после врати/прозорци, най-отвън — основният размер на стената */
+    let row=0;const Y=()=>-R.t-fs*(1.1+1.5*(row++));
+    if(showDims){if(oc.length||bo.length)s+=chain([0,w.len,...oc.flatMap(o=>[o.s0,o.s1]),...bo.flatMap(b=>[b.s0,b.s1])],Y(),-1,flip,0,w.len);
+      if(ocU.length)s+=chain([0,w.len,...ocU.flatMap(o=>[o.s0,o.s1])],Y(),-1,flip,0,w.len);
+      if(its.length)s+=chain([0,w.len,...its.flatMap(q=>isPt(q.type)?[q.off+q.w/2]:[q.off,q.off+q.w])],Y(),-1,flip,0,w.len);
+      s+=chain([0,w.len],Y(),-1,flip,0,w.len)}
+    const ty=-R.t-fs*(showDims?(1.1+1.5*row+0.3):0.55);
     s+=`<text x="${w.len/2}" y="${ty}" text-anchor="middle" font-size="${fs*0.8}" font-family="IBM Plex Mono,monospace" ${flip?`transform="rotate(180 ${w.len/2} ${ty-fs*0.27})"`:''} style="fill:${on?'var(--mark)':'var(--muted)'}">${i+1}: ${Math.round(w.len)}</text></g>`;
   }
   for(const o of R.blocks||[]){const on=o.id===selBlk;
