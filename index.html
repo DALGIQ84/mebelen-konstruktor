@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.02 · Скосено чело с МДФ — формата в 3D</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.03 · Пълнеж в ъгъла до отдалечен шкаф</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -2890,7 +2890,7 @@ canvas.addEventListener('pointerup',e=>{if(lpJust())return;
 /* ---------- Меню с десния бутон ---------- */
 const ctx=document.createElement('div');ctx.className='ddm';ctx.id='ctxMenu';ctx.hidden=true;ctx.style.position='fixed';document.body.appendChild(ctx);
 function sideGaps(k){ // празнини до стената или до съседа — и до шкаф/колона от съседната стена в ъгъла
-  const w=wallInfo(k.wall),iv=[...occupancy(k.wall).filter(o=>o.k!==k&&+o.k.c<+k.H-1&&+o.k.H>+k.c+1&&!(o.k.type==='col'&&!k.upper)).map(o=>[o.s0,o.s1]),...blockOcc(k.wall).map(b=>[b.s0,b.s1])];
+  const w=wallInfo(k.wall),iv=[...occupancy(k.wall,true).filter(o=>o.k!==k&&+o.k.c<+k.H-1&&+o.k.H>+k.c+1&&!(o.k.type==='col'&&!k.upper)).map(o=>[o.s0,o.s1]),...blockOcc(k.wall).map(b=>[b.s0,b.s1])];
   let L=0,R=w.len,lW=true,rW=true;for(const[a,b]of iv){if(b<=k.off+1&&b>L){L=b;lW=false}if(a>=k.off+k.W-1&&a<R){R=a;rW=false}}
   return{l:k.off-L,lAt:L,lWall:lW,r:R-(k.off+k.W),rAt:k.off+k.W,rWall:rW}}
 function addEndPanel(grp,side){if(grp.length===1){const o=grp[0].type==='doors'&&cdPartner(grp[0]);if(o)grp=[grp[0],o]} // обща врата — страницата е за двата
@@ -2982,7 +2982,7 @@ function addTopFiller(k){const grp=groupOf(k.id).filter(q=>q.wall===k.wall&&q.ty
 function groupOf(id){const g=multiSel.size>1&&multiSel.has(id)?[...multiSel].map(cab).filter(Boolean):[cab(id)];return g}
 function groupGaps(g){ // общ пълнеж за няколко шкафа на една стена (напр. колона от 2 шкафа една над друга)
   const w0=g[0].wall;if(g.some(k=>k.wall!==w0||k.wall===null))return null;
-  const ids=new Set(g.map(k=>k.id)),gc=Math.min(...g.map(k=>+k.c)),gh=Math.max(...g.map(k=>+k.H)),w=wallInfo(w0),iv=[...occupancy(w0).filter(o=>!ids.has(o.k.id)&&+o.k.c<gh-1&&+o.k.H>gc+1&&!(o.k.type==='col'&&!g.some(k=>k.upper))).map(o=>[o.s0,o.s1]),...blockOcc(w0).map(b=>[b.s0,b.s1])];
+  const ids=new Set(g.map(k=>k.id)),gc=Math.min(...g.map(k=>+k.c)),gh=Math.max(...g.map(k=>+k.H)),w=wallInfo(w0),iv=[...occupancy(w0,true).filter(o=>!ids.has(o.k.id)&&+o.k.c<gh-1&&+o.k.H>gc+1&&!(o.k.type==='col'&&!g.some(k=>k.upper))).map(o=>[o.s0,o.s1]),...blockOcc(w0).map(b=>[b.s0,b.s1])];
   const a0=Math.min(...g.map(k=>k.off)),a1=Math.max(...g.map(k=>k.off+k.W));let L=0,R=w.len,lW=true,rW=true;
   for(const[a,b]of iv){if(b<=a0+1&&b>L){L=b;lW=false}if(a>=a1-1&&a<R){R=a;rW=false}}
   return{l:a0-L,lAt:L,lWall:lW,r:R-a1,rAt:a1,rWall:rW}}
@@ -3094,13 +3094,14 @@ function blockOcc(i){ // свободни колони, долепени до с
     const ss=cs.map(p=>(p[0]-w.A[0])*w.u[0]+(p[1]-w.A[1])*w.u[1]),dd=cs.map(p=>(p[0]-w.A[0])*w.n[0]+(p[1]-w.A[1])*w.n[1]);
     if(Math.min(...dd)<50&&Math.max(...dd)>0&&Math.max(...ss)>1&&Math.min(...ss)<w.len-1){const z=Math.max(0,+o.z||0);out.push({s0:Math.min(...ss),s1:Math.max(...ss),dep:Math.max(...dd),z,h:+o.h>0?+o.h:P.room.h-z})}}
   return out}
-function occupancy(i){ // шкафове на стената (лице) и шкафове от съседни стени (профил)
+function occupancy(i,far){ // шкафове на стената (лице) и шкафове от съседни стени (профил)
   const w=wallInfo(i),out=[];
   for(const k of P.cabinets){
     if(k.type==='plinthRun'||k.type==='top'||k.type==='splash'||k.type==='wpanel'||k.type==='wshelf'||k.type==='dbl'||k.type==='ubottom'||accIn(k)||(isAcc(k)&&(accOf(k).up||accOf(k).deco)))continue; // цокълът, плотът, мивката, котлонът и декорацията не заемат място по стената
     if(k.wall===i){out.push({k,s0:k.off,s1:k.off+k.W,front:true});continue}
     const c=corners(k),ss=c.map(p=>(p[0]-w.A[0])*w.u[0]+(p[1]-w.A[1])*w.u[1]),dd=c.map(p=>(p[0]-w.A[0])*w.n[0]+(p[1]-w.A[1])*w.n[1]);
     if(Math.min(...dd)<60&&Math.max(...dd)>0&&Math.max(...ss)>1&&Math.min(...ss)<w.len-1)out.push({k,s0:Math.min(...ss),s1:Math.max(...ss),front:false});
+    else if(far&&Math.min(...dd)>=60&&Math.min(...dd)<=400&&Math.max(...ss)>1&&Math.min(...ss)<w.len-1)out.push({k,s0:Math.min(...ss),s1:Math.max(...ss),front:false,far:true}); /* за пълнежите: шкаф от съседната стена, отдалечен от тази (празнина в ъгъла) — пак е съсед */
   }
   return out;}
 
