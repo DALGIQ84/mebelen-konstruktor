@@ -169,11 +169,12 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.03 · Сдвоен детайл — в 3D като един</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.04 · Внос на стаи от KRAFTSPACE</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
       <label class="item" id="lOpen" style="cursor:pointer"><span>Отвори проект…<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+O</kbd></span><small>файл от компютъра</small><input type="file" id="openFile" accept=".kraft,.json,.txt,application/json" hidden></label>
+      <label class="item" id="lKsp" style="cursor:pointer"><span>Внеси от KRAFTSPACE…</span><small>стаите от файл .kspace — като нови стаи в проекта</small><input type="file" id="kspFile" accept=".kspace,.json,application/json" hidden></label>
       <button class="item" id="bSave"><span>Запази<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+S</kbd></span><small id="bSaveSm">като файл на компютъра</small></button>
       <button class="item" id="bSaveAs" hidden><span>Запази като…<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+Shift+S</kbd></span><small>нов файл / друга папка</small></button>
       <div style="border-top:1px solid var(--line);margin:4px 0"></div>
@@ -558,6 +559,19 @@ function newRoomObj(){return{h:P.room.h,t:P.room.t,pts:SHAPES.rect(3600,3000),sh
 function addRoom(copyOf){const n=P.rooms.length+1;let o;if(copyOf!=null){const src=roomOf(copyOf),c=JSON.parse(JSON.stringify(src)),ids={};for(const k of c.cabinets){const ni=uid();ids[k.id]=ni;k.id=ni}for(const k of c.cabinets)for(const f of['cdW','grpOf'])if(k[f]&&ids[k[f]])k[f]=ids[k[f]];
     const tx=src.room;if(tx.ftex&&tx.ftex.tex&&c.room.ftex)c.room.ftex.tex=tx.ftex.tex;o={name:P.rooms[copyOf].name+' (копие)',room:c.room,cabinets:c.cabinets,materials:matsCopy(src.materials)}}
   else o={name:'Стая '+n,room:newRoomObj(),cabinets:[],materials:matsCopy(P.materials)};P.rooms.push(o);switchRoom(P.rooms.length-1);P.example=false;save();toast(`„${P.rooms[P.ri].name}“ — ${copyOf!=null?'копие':'нова празна стая; начертай стените от „Стая“'}`)}
+function importKspace(txt){ /* внос на стаи от KRAFTSPACE (.kspace) — всяка стая става нова стая в проекта; форматът съвпада с P.room */
+  let d;try{d=JSON.parse(txt)}catch(e){toast('Файлът не е валиден .kspace');return}
+  if(!d||d.format!=='kraftspace-rooms'||!Array.isArray(d.rooms)||!d.rooms.length){toast('Това не е файл от KRAFTSPACE (няма стаи)');return}
+  const first=P.rooms.length,names=new Set(P.rooms.map(r=>r.name));let notes=0;
+  for(const r of d.rooms){if(!Array.isArray(r.pts)||r.pts.length<2)continue;let nm=(r.name||'Стая').trim()||'Стая',q=nm,n=2;while(names.has(q))q=nm+' ('+(n++)+')';names.add(q);
+    const items=(r.items||[]).filter(it=>ITEM[it.type]).map(it=>itemDef(it.type,{wall:it.wall,off:it.off,w:it.w,h:it.h,z:it.z,d:it.d??0,hinge:it.hinge??'L',...(it.type==='balcony'?{dw:it.dw,ds:it.ds}:{})}));
+    const room={h:+r.h||2600,t:P.room.t,pts:r.pts.map(p=>[+p[0],+p[1]]),open:!!r.open,shape:null,items,wtex:{}};
+    const ks={wallNotes:r.wallNotes||[],notes:r.notes||'',dims:r.dims||[],project:d.project||null,created:d.created||''};if(ks.notes||ks.wallNotes.some(Boolean))notes++;room.kspace=ks; /* бележките от обекта — пазят се към стаята */
+    P.rooms.push({name:q,room,cabinets:[],materials:matsCopy(P.materials)})}
+  if(P.rooms.length===first){toast('Във файла няма стаи за внасяне');return}
+  for(let i=P.rooms.length-1;i>=first;i--){switchRoom(i);normalize();placeAll()}
+  P.example=false;save();renderRoomTabs();toast(`Внесени ${P.rooms.length-first} стаи от KRAFTSPACE`+(notes?` · бележки от обекта в ${notes}`:''))}
+$('#kspFile')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{importKspace(String(rd.result));e.target.value=''};rd.readAsText(f,'utf-8')});
 function delRoom(i){if(P.rooms.length<2)return;const nm=P.rooms[i].name;if(!confirm(`Да изтрия ли „${nm}“ с всичките ѝ шкафове?`))return;if(i===(P.ri|0)){const j=i?i-1:1;switchRoom(j)}P.rooms.splice(i,1);if(P.ri>i)P.ri--;save();renderRoomTabs();renderTable();toast(`„${nm}“ е изтрита`)}
 function renameRoom(i){const n=(prompt('Име на стаята:',P.rooms[i].name)||'').trim();if(!n)return;P.rooms[i].name=n;save();renderRoomTabs();if(typeof renderTable==='function')renderTable()}
 function renderRoomTabs(){const el=$('#roomTabs');if(!el)return;if(!Array.isArray(P.rooms)||!P.rooms.length){P.rooms=[{name:'Стая 1'}];P.ri=0}el.innerHTML=P.rooms.map((r,i)=>`<button class="btn sm${i===(P.ri|0)?' primary':''}" data-room="${i}" title="Десен бутон — преименувай, копирай, изтрий">${esc(r.name)}</button>`).join('')+`<button class="btn sm" id="bRoomAdd" title="Нова стая в същия проект">+ Стая</button>`;
