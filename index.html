@@ -476,7 +476,7 @@ const isPt=t=>t==='water'||t==='power'||t==='gas'||t==='duct'; // точкови
 const isBox=t=>t==='radiator'||t==='panel'; // елементи с габарит по стената
 const cabDef=o=>Object.assign({apShow:true,eFloor:true,id:uid(),name:'Шкаф',x:0,y:0,rot:0,wall:null,off:0,gap:0,W:600,H:860,D:580,c:100,plinth:false,floor:'none',backPos:'out',bRails:2,ovenH:600,mwOn:true,over:0,toFloor:true,pc:100,lowType:'drawers',lowH:760,mwH:380,topSh:1,fridgeH:1800,frDoors:1,frLow:720,divShort:50,grooveD:8,grooveY:10,colTopPos:'in',deadSide:'none',deadW:600,fgrain:'v',type:'doors',dr:3,dh:[],bh:[],nl:0,slide:'s1',mx:'k1',mxb:'hdf',div:0,sh:1,doors:1,top:'rails',mc:'k1',mf:'l1',mb:'hdf'},o);
 const itemDef=(type,o)=>{const d=ITEM[type];return Object.assign({id:uid(),type,wall:0,off:0,w:d.w,h:d.h,z:d.z,d:d.d||0,hinge:d.hinge||'L'},d.dw?{dw:d.dw,ds:d.ds}:{},o)};
-const DPV=60,dpv=it=>it.type==='door'&&!it.glz?DPV:0; /* врата: ширината и височината са с первазите (по 60 мм) — отворът е вътре */
+const DPV=60,dpv=it=>it.type==='door'&&!it.glz&&+it.w>2*DPV+200&&+it.h>DPV+500?DPV:0; /* врата: ширината и височината са с первазите (по 60 мм) — отворът е вътре */
 function exItems(list){ // вратопрозорецът = остъклена врата (до пода) + прозорец до нея; горе са наравно
   const out=[];for(const it of list){if(it.type!=='balcony'){out.push(it);continue}
     const dw=clamp(+it.dw||800,300,it.w-200),dl=it.ds!=='R',top=+it.h||2200,z=clamp(+it.z||900,0,top-200);
