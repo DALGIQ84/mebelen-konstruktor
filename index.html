@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.04 · Внос на стаи от KRAFTSPACE</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.07 · KRAFTSPACE — име на проекта и стаите от файла</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -562,15 +562,17 @@ function addRoom(copyOf){const n=P.rooms.length+1;let o;if(copyOf!=null){const s
 function importKspace(txt){ /* внос на стаи от KRAFTSPACE (.kspace) — всяка стая става нова стая в проекта; форматът съвпада с P.room */
   let d;try{d=JSON.parse(txt)}catch(e){toast('Файлът не е валиден .kspace');return}
   if(!d||d.format!=='kraftspace-rooms'||!Array.isArray(d.rooms)||!d.rooms.length){toast('Това не е файл от KRAFTSPACE (няма стаи)');return}
-  const first=P.rooms.length,names=new Set(P.rooms.map(r=>r.name));let notes=0;
-  for(const r of d.rooms){if(!Array.isArray(r.pts)||r.pts.length<2)continue;let nm=(r.name||'Стая').trim()||'Стая',q=nm,n=2;while(names.has(q))q=nm+' ('+(n++)+')';names.add(q);
+  const first=P.rooms.length;let notes=0;
+  const empty=!!P.example||P.rooms.every((r,i)=>!((i===(P.ri|0)?P.cabinets:r.cabinets)||[]).length),title=String(d.project&&d.project.title||'').trim(); /* нов/празен проект → името от KRAFTSPACE, без да пита */
+  for(const r of d.rooms){if(!Array.isArray(r.pts)||r.pts.length<2)continue;const q=String(r.name||'').trim()||'Стая '+(P.rooms.length+1); /* името на стаята — както е в KRAFTSPACE, без преименуване */
     const items=(r.items||[]).filter(it=>ITEM[it.type]).map(it=>itemDef(it.type,{wall:it.wall,off:it.off,w:it.w,h:it.h,z:it.z,d:it.d??0,hinge:it.hinge??'L',...(it.type==='balcony'?{dw:it.dw,ds:it.ds}:{})}));
     const room={h:+r.h||2600,t:P.room.t,pts:r.pts.map(p=>[+p[0],+p[1]]),open:!!r.open,shape:null,items,wtex:{}};
     const ks={wallNotes:r.wallNotes||[],notes:r.notes||'',dims:r.dims||[],project:d.project||null,created:d.created||''};if(ks.notes||ks.wallNotes.some(Boolean))notes++;room.kspace=ks; /* бележките от обекта — пазят се към стаята */
     P.rooms.push({name:q,room,cabinets:[],materials:matsCopy(P.materials)})}
   if(P.rooms.length===first){toast('Във файла няма стаи за внасяне');return}
   for(let i=P.rooms.length-1;i>=first;i--){switchRoom(i);normalize();placeAll()}
-  P.example=false;save();renderRoomTabs();toast(`Внесени ${P.rooms.length-first} стаи от KRAFTSPACE`+(notes?` · бележки от обекта в ${notes}`:''))}
+  if(empty&&title){P.name=title;if(typeof setTitle==='function')setTitle()}
+  P.example=false;save();renderRoomTabs();toast(`Внесени ${P.rooms.length-first} стаи от KRAFTSPACE`+(empty&&title?` · проект „${title}“`:'')+(notes?` · бележки от обекта в ${notes}`:''))}
 $('#kspFile')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{importKspace(String(rd.result));e.target.value=''};rd.readAsText(f,'utf-8')});
 function delRoom(i){if(P.rooms.length<2)return;const nm=P.rooms[i].name;if(!confirm(`Да изтрия ли „${nm}“ с всичките ѝ шкафове?`))return;if(i===(P.ri|0)){const j=i?i-1:1;switchRoom(j)}P.rooms.splice(i,1);if(P.ri>i)P.ri--;save();renderRoomTabs();renderTable();toast(`„${nm}“ е изтрита`)}
 function renameRoom(i){const n=(prompt('Име на стаята:',P.rooms[i].name)||'').trim();if(!n)return;P.rooms[i].name=n;save();renderRoomTabs();if(typeof renderTable==='function')renderTable()}
