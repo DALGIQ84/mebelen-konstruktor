@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.07 · Делител до блендите</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.08 · Врата — размерът е с первазите</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -476,6 +476,7 @@ const isPt=t=>t==='water'||t==='power'||t==='gas'||t==='duct'; // точкови
 const isBox=t=>t==='radiator'||t==='panel'; // елементи с габарит по стената
 const cabDef=o=>Object.assign({apShow:true,eFloor:true,id:uid(),name:'Шкаф',x:0,y:0,rot:0,wall:null,off:0,gap:0,W:600,H:860,D:580,c:100,plinth:false,floor:'none',backPos:'out',bRails:2,ovenH:600,mwOn:true,over:0,toFloor:true,pc:100,lowType:'drawers',lowH:760,mwH:380,topSh:1,fridgeH:1800,frDoors:1,frLow:720,divShort:50,grooveD:8,grooveY:10,colTopPos:'in',deadSide:'none',deadW:600,fgrain:'v',type:'doors',dr:3,dh:[],bh:[],nl:0,slide:'s1',mx:'k1',mxb:'hdf',div:0,sh:1,doors:1,top:'rails',mc:'k1',mf:'l1',mb:'hdf'},o);
 const itemDef=(type,o)=>{const d=ITEM[type];return Object.assign({id:uid(),type,wall:0,off:0,w:d.w,h:d.h,z:d.z,d:d.d||0,hinge:d.hinge||'L'},d.dw?{dw:d.dw,ds:d.ds}:{},o)};
+const DPV=60,dpv=it=>it.type==='door'&&!it.glz?DPV:0; /* врата: ширината и височината са с первазите (по 60 мм) — отворът е вътре */
 function exItems(list){ // вратопрозорецът = остъклена врата (до пода) + прозорец до нея; горе са наравно
   const out=[];for(const it of list){if(it.type!=='balcony'){out.push(it);continue}
     const dw=clamp(+it.dw||800,300,it.w-200),dl=it.ds!=='R',top=+it.h||2200,z=clamp(+it.z||900,0,top-200);
@@ -2446,9 +2447,9 @@ function renderItems(){
       <label>Стена<select id="i_w_${it.id}" data-k="wall">${wallOpts(it.wall)}</select></label>
       <label>${pt?'От началото до центъра':'От началото'}, мм<input id="i_o_${it.id}" data-k="off" type="number" value="${pt?it.off+it.w/2:it.off}"></label>`+
       (pt?`<label>От пода до центъра, мм<input id="i_z_${it.id}" data-k="z" type="number" value="${it.z}"></label>`:
-       `<label>Ширина, мм<input id="i_ww_${it.id}" data-k="w" type="number" value="${it.w}"></label>`)+
+       `<label>Ширина${dpv(it)?' (с первазите)':''}, мм<input id="i_ww_${it.id}" data-k="w" type="number" value="${it.w}"></label>`)+
       (it.type==='window'?`<label>Височина, мм<input id="i_h_${it.id}" data-k="h" type="number" value="${it.h}"></label><label>Парапет, мм<input id="i_z_${it.id}" data-k="z" type="number" value="${it.z}"></label><label style="flex-direction:row;align-items:center;gap:6px;display:flex"><input type="checkbox" data-k="leaf" ${it.leaf===false?'':'checked'}> Рамка и стъкло</label><label style="flex-direction:row;align-items:center;gap:6px;display:flex"><input type="checkbox" data-k="sill" ${it.sill?'checked':''}> Подпрозоречна дъска</label><label>Цвят на рамката<input type="color" data-k="col" value="${it.col||'#f4f2ec'}" style="height:32px;padding:2px"></label>`:'')+
-      (it.type==='door'?`<label>Височина, мм<input id="i_h_${it.id}" data-k="h" type="number" value="${it.h}"></label><label>Панти<select id="i_hi_${it.id}" data-k="hinge"><option value="L" ${it.hinge==='L'?'selected':''}>от началото</option><option value="R" ${it.hinge==='R'?'selected':''}>от края</option></select></label><label style="flex-direction:row;align-items:center;gap:6px;display:flex"><input type="checkbox" data-k="leaf" ${it.leaf===false?'':'checked'}> Крило и каса</label><label>Цвят<input type="color" data-k="col" value="${it.col||'#c9b28f'}" style="height:32px;padding:2px"></label>`:'')+
+      (it.type==='door'?`<label>Височина${dpv(it)?' (с перваза)':''}, мм<input id="i_h_${it.id}" data-k="h" type="number" value="${it.h}"></label><label>Панти<select id="i_hi_${it.id}" data-k="hinge"><option value="L" ${it.hinge==='L'?'selected':''}>от началото</option><option value="R" ${it.hinge==='R'?'selected':''}>от края</option></select></label><label style="flex-direction:row;align-items:center;gap:6px;display:flex"><input type="checkbox" data-k="leaf" ${it.leaf===false?'':'checked'}> Крило и каса</label><label>Цвят<input type="color" data-k="col" value="${it.col||'#c9b28f'}" style="height:32px;padding:2px"></label>`:'')+
       (it.type==='balcony'?`<label>Височина (горе), мм<input id="i_h_${it.id}" data-k="h" type="number" value="${it.h}"></label><label>Парапет на прозореца, мм<input id="i_z_${it.id}" data-k="z" type="number" value="${it.z}"></label><label>Ширина на вратата, мм<input id="i_dw_${it.id}" data-k="dw" type="number" value="${it.dw||800}"></label><label>Вратата е<select data-k="ds"><option value="L" ${it.ds!=='R'?'selected':''}>отляво</option><option value="R" ${it.ds==='R'?'selected':''}>отдясно</option></select></label><label>Панти<select data-k="hinge"><option value="L" ${it.hinge==='L'?'selected':''}>от началото</option><option value="R" ${it.hinge==='R'?'selected':''}>от края</option></select></label><label style="flex-direction:row;align-items:center;gap:6px;display:flex"><input type="checkbox" data-k="leaf" ${it.leaf===false?'':'checked'}> Рамка и стъкло</label><label>Цвят на рамката<input type="color" data-k="col" value="${it.col||'#f4f2ec'}" style="height:32px;padding:2px"></label>`:'')+
       (it.type==='duct'?`<label>Диаметър Ф, мм<input id="i_dd_${it.id}" data-k="dia" type="number" value="${it.w}"></label>`:'')+
       (isBox(it.type)?`<label>Височина, мм<input id="i_h_${it.id}" data-k="h" type="number" value="${it.h}"></label><label>От пода, мм<input id="i_z_${it.id}" data-k="z" type="number" value="${it.z}"></label><label>Дълбочина, мм<input id="i_d_${it.id}" data-k="d" type="number" value="${it.d}"></label>`:'')+
@@ -2544,7 +2545,7 @@ function rebuild3D(){if(typeof fzClear==='function')fzClear();
     const w=wallInfo(i),g=new THREE.Group();
     g.position.set(w.A[0]*M,0,w.A[1]*M);g.rotation.y=-w.ang;
     const e0=interior(i)<180?R.t:0,e1=interior((i+1)%N())<180?R.t:0;
-    const ops=exItems(R.items).filter(it=>it.wall===i&&(it.type==='window'||it.type==='door')).map(it=>({...it,s0:clamp(it.off,0,w.len),s1:clamp(it.off+it.w,0,w.len)})).sort((a,b)=>a.s0-b.s0);
+    const ops=exItems(R.items).filter(it=>it.wall===i&&(it.type==='window'||it.type==='door')).map(it=>{const v=dpv(it);return {...it,h:it.h-v,s0:clamp(it.off+v,0,w.len),s1:clamp(it.off+it.w-v,0,w.len)}}).sort((a,b)=>a.s0-b.s0);
     let s=-e0;
     const wmi=wallMat(i,wm),wo=wtex(i);
     const piece=(a,b,z0,z1)=>{if(b-a>1&&z1-z0>1){const ms=boxAt(g,(b-a)*M,(z1-z0)*M,t,(a+b)/2*M,(z0+z1)/2*M,-t/2,wmi);if(wo&&wo.tex)wallUV(ms.geometry,0,0,0,wo,(a+b)/2,(z0+z1)/2)}};
@@ -2563,6 +2564,7 @@ function rebuild3D(){if(typeof fzClear==='function')fzClear();
         const leaf=boxAt(g,(ww-20)*M,(o.h-10)*M,0.04,(o.s0+o.s1)/2*M,(o.h-10)/2*M,-0.02,lm);leaf.userData.rdoor=o.id;
         for(const[cx,wd,hh,cy]of[[o.s0-fw/2+5,fw,o.h+fw-5,(o.h+fw-5)/2],[o.s1+fw/2-5,fw,o.h+fw-5,(o.h+fw-5)/2],[(o.s0+o.s1)/2,ww+2*fw-10,fw,o.h+fw/2-5]]){const m=boxAt(g,wd*M,hh*M,0.012,cx*M,cy*M,0.006,fm);m.userData.rdoor=o.id}
         const hk=o.hinge==='L'?o.s1-90:o.s0+90,hm=boxAt(g,0.14,0.02,0.05,hk*M,1050*M,0.025,meshMat('#9aa3a8'));hm.userData.rdoor=o.id}
+      if(o.type==='door'&&o.leaf===false&&!o.glz){const fw=DPV,ww=o.s1-o.s0,fm=meshMat(o.fcol||o.col||'#c9b28f');for(const[cx,wd,hh,cy]of[[o.s0-fw/2,fw,o.h+fw,(o.h+fw)/2],[o.s1+fw/2,fw,o.h+fw,(o.h+fw)/2],[(o.s0+o.s1)/2,ww+2*fw,fw,o.h+fw/2]]){const m=boxAt(g,wd*M,hh*M,0.012,cx*M,cy*M,0.006,fm);m.userData.rdoor=o.id}} /* первазите и без крилото */
       if(o.type==='door'&&o.leaf===false){const hm=boxAt(g,(o.s1-o.s0)*M,o.h*M,0.01,(o.s0+o.s1)/2*M,o.h/2*M,-t/2,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hm.userData.rdoor=o.id} // невидима „мишена“ в отвора — десен бутон я показва пак
       s=Math.max(s,o.s1)}
     piece(s,w.len+e1,0,R.h);
@@ -3180,8 +3182,9 @@ function wallSvg(){
     `<line x1="${-t-fs}" y1="0" x2="${L+t+fs}" y2="0" style="stroke:var(--fg);stroke-width:2.5;vector-effect:non-scaling-stroke"/>`;
   for(const it of items){const d=ITEM[it.type];
     if(it.type==='window')s+=`<rect x="${it.off}" y="${-(it.z+it.h)}" width="${it.w}" height="${it.h}" style="fill:${d.color};fill-opacity:.18;stroke:${d.color};stroke-width:2;vector-effect:non-scaling-stroke"/><line x1="${it.off+it.w/2}" y1="${-(it.z+it.h)}" x2="${it.off+it.w/2}" y2="${-it.z}" style="stroke:${d.color};stroke-width:1;vector-effect:non-scaling-stroke"/>`;
-    else if(it.type==='door'){const hx=it.hinge==='L'?it.off:it.off+it.w,ox=it.hinge==='L'?it.off+it.w:it.off;
-      s+=`<rect x="${it.off}" y="${-it.h}" width="${it.w}" height="${it.h}" style="fill:${it.leaf===false||it.glz?ITEM.window.color:it.col||'#c9b28f'};fill-opacity:${it.leaf===false?.15:it.glz?.18:.85};stroke:${d.color};stroke-width:2;vector-effect:non-scaling-stroke"/><polyline points="${ox},0 ${hx},${-it.h/2} ${ox},${-it.h}" style="fill:none;stroke:${d.color};stroke-dasharray:6 5;stroke-width:1;vector-effect:non-scaling-stroke"/>`}
+    else if(it.type==='door'){const v=dpv(it);if(v)s+=`<path d="M ${it.off} 0 V ${-it.h} H ${it.off+it.w} V 0 H ${it.off+it.w-v} V ${-(it.h-v)} H ${it.off+v} V 0 Z" style="fill:${it.fcol||it.col||'#c9b28f'};fill-opacity:.55;stroke:${d.color};stroke-width:1;vector-effect:non-scaling-stroke"/>`; /* первазите */
+      const iw={...it,off:it.off+v,w:it.w-2*v,h:it.h-v};{const it=iw;const hx=it.hinge==='L'?it.off:it.off+it.w,ox=it.hinge==='L'?it.off+it.w:it.off;
+      s+=`<rect x="${it.off}" y="${-it.h}" width="${it.w}" height="${it.h}" style="fill:${it.leaf===false||it.glz?ITEM.window.color:it.col||'#c9b28f'};fill-opacity:${it.leaf===false?.15:it.glz?.18:.85};stroke:${d.color};stroke-width:2;vector-effect:non-scaling-stroke"/><polyline points="${ox},0 ${hx},${-it.h/2} ${ox},${-it.h}" style="fill:none;stroke:${d.color};stroke-dasharray:6 5;stroke-width:1;vector-effect:non-scaling-stroke"/>`}}
     else if(it.type==='column')s+=`<rect x="${it.off}" y="${-H}" width="${it.w}" height="${H}" style="fill:var(--wall);opacity:.7"/>`;
     else if(isBox(it.type))s+=boxIcon(it.type,it.off,-(it.z+it.h),it.w,it.h);
   }
@@ -3394,9 +3397,10 @@ function planSvg(){
     for(const it of exItems(R.items).filter(q=>q.wall===i)){
       const d=ITEM[it.type];
       if(it.type==='window')s+=`<rect x="${it.off}" y="${-R.t}" width="${it.w}" height="${R.t}" style="fill:var(--floor);stroke:var(--fg);stroke-width:2"/><line x1="${it.off}" y1="${-R.t/2}" x2="${it.off+it.w}" y2="${-R.t/2}" style="stroke:${d.color};stroke-width:${Math.max(8,R.t/6)}"/>`;
-      else if(it.type==='door'){const hx=it.hinge==='L'?it.off:it.off+it.w,ex=it.hinge==='L'?it.off+it.w:it.off,sw=it.hinge==='L'?1:0;
-        s+=`<rect x="${it.off}" y="${-R.t-1}" width="${it.w}" height="${R.t+2}" style="fill:var(--floor)"/><line x1="${hx}" y1="0" x2="${hx}" y2="${it.w}" style="stroke:var(--fg);stroke-width:5"/>`+
-          `<path d="M ${hx} ${it.w} A ${it.w} ${it.w} 0 0 ${sw?0:1} ${ex} 0" style="fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:14 10"/>`}
+      else if(it.type==='door'){const v=dpv(it),o0=it.off+v,ww=it.w-2*v,hx=it.hinge==='L'?o0:o0+ww,ex=it.hinge==='L'?o0+ww:o0,sw=it.hinge==='L'?1:0;
+        s+=`<rect x="${o0}" y="${-R.t-1}" width="${ww}" height="${R.t+2}" style="fill:var(--floor)"/><line x1="${hx}" y1="0" x2="${hx}" y2="${ww}" style="stroke:var(--fg);stroke-width:5"/>`+
+          (v?`<rect x="${it.off}" y="0" width="${v}" height="16" style="fill:var(--fg);opacity:.55"/><rect x="${it.off+it.w-v}" y="0" width="${v}" height="16" style="fill:var(--fg);opacity:.55"/>`:'')+ /* первазите */
+          `<path d="M ${hx} ${ww} A ${ww} ${ww} 0 0 ${sw?0:1} ${ex} 0" style="fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:14 10"/>`}
       else if(it.type==='column')s+=`<rect x="${it.off}" y="${-R.t}" width="${it.w}" height="${R.t+it.d}" style="fill:var(--wall)"/>`;
       else if(isBox(it.type)){const dd=Math.max(20,+it.d||100);s+=`<rect x="${it.off}" y="0" width="${it.w}" height="${dd}" style="fill:${it.type==='radiator'?'#e9edf0':'#d5dadd'};stroke:var(--fg);stroke-width:1.2;vector-effect:non-scaling-stroke"/>`;
         if(it.type==='radiator'){const n=Math.max(3,Math.round(it.w/70));for(let q=1;q<n;q++)s+=`<line x1="${it.off+q*it.w/n}" y1="0" x2="${it.off+q*it.w/n}" y2="${dd}" style="stroke:#9aa5ab;stroke-width:1;vector-effect:non-scaling-stroke"/>`}
