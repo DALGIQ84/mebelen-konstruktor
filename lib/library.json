@@ -360,6 +360,21 @@
    "grain": false,
    "rot": 0,
    "img": "lib/img/qk7xxd6.jpg"
+  },
+  {
+   "id": "h7ycf90",
+   "ts": 1796669047258,
+   "folder": "Егер",
+   "name": "Див Дъб натур",
+   "code": "H1318",
+   "w": 1000,
+   "sl": 2800,
+   "sw": 2070,
+   "dir": "h",
+   "ar": 0.5625,
+   "grain": true,
+   "rot": 90,
+   "img": "lib/img/h7ycf90.jpg"
   }
  ]
 }
