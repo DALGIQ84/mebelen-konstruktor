@@ -345,6 +345,21 @@
    "rot": 0,
    "noimg": true,
    "img": ""
+  },
+  {
+   "id": "qk7xxd6",
+   "ts": 1796668643204,
+   "folder": "Егер",
+   "name": "Карат бежово",
+   "code": "U115",
+   "w": 1000,
+   "sl": 2800,
+   "sw": 2070,
+   "dir": "v",
+   "ar": 0.5625,
+   "grain": false,
+   "rot": 0,
+   "img": "lib/img/qk7xxd6.jpg"
   }
  ]
 }
