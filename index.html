@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Страница над плота — в горните размери</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Стени: без цокъл под висящ пълнеж</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -3241,7 +3241,7 @@ function wallSvg(){
       s+=`<g data-id="${k.id}" style="cursor:pointer"><rect x="${x}" y="${yb-h}" width="${W}" height="${h}" style="fill:${col};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1.2};vector-effect:non-scaling-stroke"/>${q}`+
         `<text x="${x+W/2}" y="${yb-h-fs*0.35}" text-anchor="middle" font-size="${fs*0.62}" font-family="IBM Plex Sans,sans-serif" font-weight="600" style="fill:${on?'var(--mark)':'var(--fg)'}">${esc(k.name)}</text></g>`;continue}
     if(o.front){const b=build(k);
-      s+=`<g data-id="${k.id}" style="cursor:pointer">${k.type==='col'||k.type==='tfill'||k.upper||k.type==='nstand'&&(k.nsMount||'legs')!=='plinth'?'':`<rect x="${k.off}" y="${-k.c}" width="${k.W}" height="${k.c}" style="fill:var(--wall);opacity:.45"/>`}`+
+      s+=`<g data-id="${k.id}" style="cursor:pointer">${k.type==='col'||k.type==='tfill'||k.upper||+k.c>300||k.type==='nstand'&&(k.nsMount||'legs')!=='plinth'?'':`<rect x="${k.off}" y="${-k.c}" width="${k.W}" height="${k.c}" style="fill:var(--wall);opacity:.45"/>`}`+
         b.parts.filter(p=>p.name==='Страница до пода').map(p=>`<rect x="${k.off+p.box[0]}" y="${-k.c}" width="${p.box[1]-p.box[0]}" height="${k.c}" style="fill:${mat(k.mc).color};stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`).join('')+
         (()=>{const sl=slopeSil(k),st=showClear?'fill:#fff':`fill:${mat(k.mc).color};filter:brightness(.72)`,[za,zb]=wallZR(k,b);return sl?`<polygon points="${sl.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${st}"/>`:`<rect x="${k.off}" y="${-zb}" width="${k.W}" height="${zb-za}" style="${st}"/>`})(); // вътрешността (сянка); в светлите отвори — бяло, без гърба
       // корпусът детайл по детайл — вижда се, където няма врати (делители, рафтове, дъно, бленди…); отзад напред
