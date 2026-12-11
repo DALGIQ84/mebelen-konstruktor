@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Стени: завършващата страница по детайла</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Страница над плота — в горните размери</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -872,6 +872,7 @@ function tiltPost(k,parts){ /* наклонен рафт (и преместен 
     const us=poly.map(q=>q[0]),zs=poly.map(q=>q[1]),u0=Math.min(...us),u1=Math.max(...us),z0=Math.min(...zs),z1=Math.max(...zs),pr=poly.map(q=>q[0]*dc+q[1]*ds),len=Math.max(...pr)-Math.min(...pr);
     if(SV){p.box=[xa,xb,u0,u1,z0,z1];p.Wd=r1(len)}else{p.box=[u0,u1,ya,yb,z0,z1];p.L=r1(len)}
     if(th){if(SV)p.sp=poly;else p.fp=poly;p.tilt=th;p.tiltV=SV?'s':'f';if(!/наклон/.test(p.name))p.name+=` (наклон ${th}°)`}p.ov=true}}
+const upRow=k=>!!k.upper||k.type==='endPanel'&&wallZR(k)[0]>300; /* горният ред: горните шкафове и завършваща страница само над плота */
 function wallZR(k,b){ /* височините в изгледа на стената; завършващата страница — колкото е детайлът (напр. само над плота) */
   if(k.type==='endPanel'){const zs=(b||build(k)).parts.filter(p=>p.box&&!p.hidden).flatMap(p=>[p.box[4],p.box[5]]);if(zs.length)return [Math.min(...zs),Math.max(...zs)]}return [+k.c,+k.H]}
 function slopeSil(k){ /* силуетът на скосения гардероб отпред (стени) — [[x,z]…] или null */
@@ -3270,9 +3271,9 @@ function wallSvg(){
   if(showDims){
     const top=items.filter(q=>q.type!=='column'||1).flatMap(q=>isPt(q.type)?[q.off+q.w/2]:[q.off,q.off+q.w]);
     if(top.length)s+=chain([0,L,...top],-H-fs*1.4,-1,false,0,L);
-    const bot=[...(INSTALL?[]:occ.filter(o=>!o.k.upper).flatMap(o=>[o.s0,o.s1])),...bl.flatMap(b=>[b.s0,b.s1])];
+    const bot=[...(INSTALL?[]:occ.filter(o=>!upRow(o.k)).flatMap(o=>[o.s0,o.s1])),...bl.flatMap(b=>[b.s0,b.s1])];
     if(bot.length)s+=chain([0,L,...bot],fs*1.3,1,false,0,L);
-    const upO=INSTALL?[]:[...occ.filter(o=>o.k.upper),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom','dbl'].includes(q.type)&&q.wall===wv).map(k=>({k,s0:k.off,s1:k.off+k.W}))]; // горните шкафове и свободните детайли — размерите им са отгоре
+    const upO=INSTALL?[]:[...occ.filter(o=>upRow(o.k)),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom','dbl'].includes(q.type)&&q.wall===wv).map(k=>({k,s0:k.off,s1:k.off+k.W}))]; // горните шкафове и свободните детайли — размерите им са отгоре
     if(upO.length)s+=chain([0,L,...upO.flatMap(o=>[o.s0,o.s1])],-H-fs*(top.length?2.9:1.4),-1,false,0,L);
     s+=dimH(0,L,bot.length?fs*3.3:fs*1.3,DT(L),1,false);
     for(const b of bl)if(b.z>0||b.z+b.h<H-1)s+=chainV([0,b.z,b.z+b.h,H].filter((v,i,a)=>a.indexOf(v)===i),Math.min(L,b.s1)+fs*0.7,1);
@@ -3399,8 +3400,8 @@ function openFloor(p){ // отворена стая: подът — по сте�
       if(t>1&&u>1){const Q=[A[0]+d1[0]*t,A[1]+d1[1]*t],P2=[...p,Q];if(validRoom(P2,false))return P2}}}
   return p}
 function planChains(i){ /* веригите по стената (отвън навън): долни шкафове, горни, врати/прозорци, обща дължина — еднаквите се показват веднъж */
-  const w=wallInfo(i),ocA=occupancy(i).filter(o=>o.k.wall===i||o.k.wall==null),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))];
-  const its=exItems(P.room.items).filter(q=>q.wall===i),oc=ocA.filter(o=>!o.k.upper),bo=blockOcc(i),L=w.len,out=[],seen=new Set();
+  const w=wallInfo(i),ocA=occupancy(i).filter(o=>o.k.wall===i||o.k.wall==null),ocU=[...ocA.filter(o=>upRow(o.k)||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))];
+  const its=exItems(P.room.items).filter(q=>q.wall===i),oc=ocA.filter(o=>!upRow(o.k)),bo=blockOcc(i),L=w.len,out=[],seen=new Set();
   const add=v=>{const k=[...new Set(v.map(x=>Math.round(clamp(x,0,L))))].sort((a,b)=>a-b).join(',');if(seen.has(k))return;seen.add(k);out.push(v)};
   if(oc.length||bo.length)add([0,L,...oc.flatMap(o=>[o.s0,o.s1]),...bo.flatMap(b=>[b.s0,b.s1])]);
   if(ocU.length)add([0,L,...ocU.flatMap(o=>[o.s0,o.s1])]);
@@ -3447,8 +3448,8 @@ function planSvg(){
         else s+=`<line x1="${it.off}" y1="0" x2="${it.off+it.w}" y2="${dd}" style="stroke:#4b5960;stroke-width:1;vector-effect:non-scaling-stroke"/>`}
       else{const cx=it.off+it.w/2,r=it.type==='duct'?Math.max(fs*0.55,it.w/2):fs*0.55;s+=`<circle cx="${cx}" cy="${r+12}" r="${r}" style="fill:${d.color}"/><text x="${cx}" y="${r+12}" dy="0.35em" text-anchor="middle" font-size="${fs*0.65}" font-weight="600" font-family="IBM Plex Sans,sans-serif" transform="rotate(${-deg} ${cx} ${r+12})" style="fill:#fff">${d.mark}</text>`}
     }
-    const ocA=occupancy(i),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))],flip=deg>90||deg<=-90;
-    const its=showDims?exItems(R.items).filter(q=>q.wall===i):[],oc=ocA.filter(o=>!o.k.upper),bo=blockOcc(i);
+    const ocA=occupancy(i),ocU=[...ocA.filter(o=>upRow(o.k)||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))],flip=deg>90||deg<=-90;
+    const its=showDims?exItems(R.items).filter(q=>q.wall===i):[],oc=ocA.filter(o=>!upRow(o.k)),bo=blockOcc(i);
     /* всички размери — отвън: най-близо долните шкафове, после горните, после врати/прозорци, най-отвън — основният размер на стената */
     let row=0;const inn=IN[i],dIn=Math.max(0,...ocA.map(o=>+o.k.D||0))+(inn?inn.ex:0),Y=()=>inn?dIn+fs*(1.6+row):-R.t-fs*(1.1+row);
     if(showDims)for(const v of CH[i]){s+=chain(v,Y(),inn?1:-1,flip,0,w.len);row+=chainFar(v,w.len)?2.4:1.5} /* с изнесени цифри (тесни отсечки) — повече място до следващата верига */
