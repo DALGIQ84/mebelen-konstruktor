@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.12 · Стени: размерите вдясно не се застъпват</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.12 · Работен PDF — нов вид (чертежи в мащаб, изглед отпред)</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -3477,7 +3477,8 @@ function planSvg(){
     let row=0;const inn=IN[i],dIn=Math.max(0,...ocA.map(o=>+o.k.D||0))+(inn?inn.ex:0),Y=()=>inn?dIn+fs*(1.6+row):-R.t-fs*(1.1+row);
     if(showDims)for(const v of CH[i]){s+=chain(v,Y(),inn?1:-1,flip,0,w.len);row+=chainFar(v,w.len)?2.4:1.5} /* с изнесени цифри (тесни отсечки) — повече място до следващата верига */
     const ty=inn?dIn+fs*(1.6+row+0.9):-R.t-fs*(showDims?(1.1+row+0.3):0.55);
-    s+=`<text x="${w.len/2}" y="${ty}" text-anchor="middle" font-size="${fs*0.8}" font-family="IBM Plex Mono,monospace" ${flip?`transform="rotate(180 ${w.len/2} ${ty-fs*0.27})"`:''} style="fill:${on?'var(--mark)':'var(--muted)'}">${i+1}: ${Math.round(w.len)}</text></g>`;
+    s+=EXP&&WPALE?`<circle cx="${w.len/2}" cy="${ty-fs*0.3}" r="${fs*0.75}" style="fill:#fff;stroke:#000;stroke-width:1.6;vector-effect:non-scaling-stroke"/><text x="${w.len/2}" y="${ty-fs*0.3}" dy=".35em" text-anchor="middle" font-size="${fs*0.85}" font-weight="700" font-family="IBM Plex Sans,Arial,sans-serif" ${flip?`transform="rotate(180 ${w.len/2} ${ty-fs*0.3})"`:''} style="fill:#000">${i+1}</text></g>` /* работен PDF: номерът на стената в кръгче — същият е в антета на листа ѝ */
+      :`<text x="${w.len/2}" y="${ty}" text-anchor="middle" font-size="${fs*0.8}" font-family="IBM Plex Mono,monospace" ${flip?`transform="rotate(180 ${w.len/2} ${ty-fs*0.27})"`:''} style="fill:${on?'var(--mark)':'var(--muted)'}">${i+1}: ${Math.round(w.len)}</text></g>`;
   }
   for(const o of R.blocks||[]){const on=o.id===selBlk;
     s+=`<g data-blk="${o.id}" transform="translate(${o.cx} ${o.cy}) rotate(${+o.rot||0})" style="cursor:move"><rect x="${-o.w/2}" y="${-o.d/2}" width="${o.w}" height="${o.d}" style="fill:var(--wall);fill-opacity:${+o.z>0?.35:1};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1.2};${+o.z>0?'stroke-dasharray:8 6;':''}vector-effect:non-scaling-stroke"/>`+
@@ -3611,19 +3612,23 @@ function mechPlanes(g,k,M){ /* механизмът вътре в шкафа —
 async function mechPreload(){const all=new Set();for(const k of P.cabinets)for(const m of k.mech||[])if(m.th)all.add(m.th);await Promise.all([...all].filter(t=>!MECHIMG[t]).map(t=>new Promise(ok=>{const im=new Image();im.onload=()=>{MECHIMG[t]=im;ok()};im.onerror=ok;im.src=t})))}
 async function exportSet(){await mechPreload(); /* работен PDF — по-малко листи: 1 голям 3D, план + списък, стена + светли отвори, без празни стени, еднаквите шкафове веднъж */
   const out=[];out.push({c:shot3D(PGW,PGH,roomView(),'3D изглед'),name:fname('3D изглед')});
-  const r=withExport(planSvg),pc=await svgCanvas(r.s,r.vb,2400);
-  out.push({c:planPage(pc),name:fname('поглед отгоре')});if(P.cabinets.length)out.push({c:cabListPage(),name:fname('шкафове')}); /* планът — на цял лист (по-едър при печат), списъкът — отделно */
+  const FREE=['wpanel','ubottom','wshelf','splash','top','plinthRun','filler','tfill','endPanel','dbl'];WPALE=true;
+  try{const r=withExport(planSvg),tab=P.cabinets.filter(k=>!FREE.includes(k.type)&&!isAcc(k)).map(k=>[k.name,(TYPE_BG[k.type||'doors']||'шкаф')+(k.upper?' · горен':''),Math.round(k.W)+' × '+Math.round(k.H)+' × '+Math.round(k.D),k.wall==null?'—':k.wall+1]);
+    out.push({c:await sheetPage(r,'Поглед отгоре',{table:tab}),name:fname('поглед отгоре')})}finally{WPALE=false} /* планът — чертеж в мащаб, с номерата на стените и таблица на шкафовете */
   for(let i=0;i<N();i++){if(!P.cabinets.some(k=>k.wall===i))continue; // празна стена — не влиза
-    const q=withExport(()=>{wv=i;return wallSvg()}),wc=await svgCanvas(q.s,q.vb,2400);
+    WPALE=true;let wc;try{const q=withExport(()=>{wv=i;return wallSvg()});wc=await sheetPage(q,'Стена '+(i+1)+' — гледана отвътре',{wn:i+1})}finally{WPALE=false} /* стената — бледите цветове на декорите, в мащаб */
     if(P.cabinets.some(k=>k.type==='wardrobe'&&k.wall===i)){const kc=showClear;showClear=true;let cc;try{const q2=withExport(()=>{wv=i;return wallSvg()});cc=await svgCanvas(q2.s,q2.vb,2400)}finally{showClear=kc}
       out.push({c:wc,name:fname('стена '+(i+1))},{c:cc,name:fname('стена '+(i+1)+' светли отвори')})} /* всяка на цял лист — по-едри цифри при печат */
     else out.push({c:wc,name:fname('стена '+(i+1))})}
+  FRONTC={};for(const k of P.cabinets){try{const f=cabFrontSvg(k);FRONTC[k.id]=await svgCanvas(f.s,f.vb,1400)}catch(e){}} /* изглед отпред с пунктир — вместо 3D картинките */
+  try{
   const AG=asmGroups(),AS=AG.filter(o=>!isOnePart(o.k)),A1=AG.filter(o=>isOnePart(o.k)); // от един детайл — отделно, по 8 на лист с една картинка
   if(AS.length){for(let i=0;i<AS.length;){const nq=AS.slice(i,i+4),quad=nq.length>2&&nq.every(o=>cabRows(o.k).length<=QMAX);const n=quad?nq.length:Math.min(2,AS.length-i);
     out.push({c:cabPageN(i,n,quad,AS),name:fname('шкафове '+(i+1))});i+=n}}
   for(let i=0;i<A1.length;i+=8)out.push({c:onePartPage(A1,i,AS.length),name:fname('единични детайли '+(i+1))});
   if(extraList().length)extraPages().forEach((c,j)=>out.push({c,name:fname('плотове и пълнежи'+(j?' '+(j+1):''))}));
   cutPanelPages().forEach((c,j)=>out.push({c,name:fname('скосени панели'+(j?' '+(j+1):''))}));
+  }finally{FRONTC=null}
   return out;
 }
 function roomView(){ // един голям изглед в перспектива — вижда се цялата стая
@@ -3743,6 +3748,23 @@ function extraPages(){ // списък с детайлите им, без кар
     y+=10});
   return pages.map(p=>p.c)}
 const cabListN=()=>asmList().length+extraList().length+P.cabinets.filter(isAcc).length;
+const SPX=12,SW=285*SPX,SH=198*SPX; /* лист-чертеж: 285 × 198 мм (А4 без полетата), 12 px на мм — мащабът е истински */
+function svgBBox(s){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('style','position:absolute;left:-99999px;top:0;width:10px;height:10px');sv.innerHTML=`<style>svg{${LIGHT}} text{font-family:'IBM Plex Sans',Arial,sans-serif}</style><g>${s}</g>`;document.body.appendChild(sv);let b;try{b=sv.querySelector('g').getBBox()}finally{sv.remove()}return b}
+function sheetFrame(title,wn,scale){const c=document.createElement('canvas');c.width=SW;c.height=SH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,SW,SH);
+  g.strokeStyle='#000';g.lineWidth=6;g.strokeRect(3,3,SW-6,SH-6);const bw=150*SPX,bh=18*SPX,bx=SW-bw,by=SH-bh;g.lineWidth=5;g.strokeRect(bx,by,bw-3,bh-3);
+  const cw=[60,45,45].map(x=>x*SPX);g.lineWidth=3;g.beginPath();g.moveTo(bx+cw[0],by);g.lineTo(bx+cw[0],SH);g.moveTo(bx+cw[0]+cw[1],by);g.lineTo(bx+cw[0]+cw[1],SH);g.stroke();
+  let tx=bx+24;if(wn){g.lineWidth=4;g.beginPath();g.arc(bx+66,by+72,42,0,Math.PI*2);g.stroke();g.fillStyle='#000';g.font=`700 52px ${FF}`;g.textAlign='center';g.fillText(String(wn),bx+66,by+90);g.textAlign='left';tx=bx+124}
+  g.fillStyle='#000';g.font=`700 48px ${FF}`;g.fillText(fitText(g,title,bx+cw[0]-tx-16),tx,by+88);g.font=`36px ${FF}`;g.fillText(fitText(g,pName()||'проект',cw[0]-48),bx+24,by+170);
+  g.fillText('М Плюс Мебели',bx+cw[0]+24,by+80);g.fillText('размерите са в мм',bx+cw[0]+24,by+150);
+  g.fillText(scale?'М 1:'+scale:'',bx+cw[0]+cw[1]+24,by+80);g.fillText(new Date().toLocaleDateString('bg-BG'),bx+cw[0]+cw[1]+24,by+150);return{c,g}}
+async function sheetPage(q,title,{wn,table}={}){ /* работен PDF: чертеж в мащаб, с рамка и антет; при плана — таблица на шкафовете вдясно */
+  const b=svgBBox(q.s),pd=Math.max(b.width,b.height)*0.02,vb=[b.x-pd,b.y-pd,b.width+2*pd,b.height+2*pd],tw=table?80*SPX:0,ax=8*SPX,ay=8*SPX,aw=SW-2*ax-tw-(table?6*SPX:0),ah=SH-ay-24*SPX;
+  const need=Math.max(vb[2]/(aw/SPX),vb[3]/(ah/SPX)),S=[5,10,15,20,25,30,40,50,75,100,150,200].find(x=>x>=need)||Math.ceil(need);
+  const{c,g}=sheetFrame(title,wn,S),dc=await svgCanvas(q.s,vb,Math.round(vb[2]*SPX/S));g.drawImage(dc,ax+(aw-dc.width)/2,ay+(ah-dc.height)/2);
+  if(table){const x0=SW-ax-tw,cx=[x0,x0+tw*0.16,x0+tw*0.6,x0+tw*0.9],rh=Math.min(56,(SH-30*SPX-ay)/(table.length+1));let y=ay;g.lineWidth=2;g.strokeStyle='#000';
+    const row=(cells,bold,fill)=>{if(fill){g.fillStyle='#eeeeee';g.fillRect(x0,y,tw,rh)}g.fillStyle='#000';g.font=`${bold?'700 ':''}${Math.round(rh*0.5)}px ${FF}`;cells.forEach((t,j)=>g.fillText(fitText(g,String(t),(cx[j+1]||x0+tw)-cx[j]-16),cx[j]+8,y+rh*0.68));g.strokeRect(x0,y,tw,rh);for(const x of cx.slice(1)){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+rh);g.stroke()}y+=rh};
+    row(['№','Тип','Ш × В × Д','Ст.'],true,true);for(const r of table)row(r,false,false)}
+  return c}
 function planPage(pc){const{c,g}=pageBase('Поглед отгоре',`${pName()} · размерите са в мм`);const top=215,pw=PGW-120,ph=PGH-top-30,k0=Math.min(pw/pc.width,ph/pc.height);g.imageSmoothingQuality='high';g.drawImage(pc,60+(pw-pc.width*k0)/2,top+(ph-pc.height*k0)/2,pc.width*k0,pc.height*k0);return c}
 function planListPage(pc){ // план вляво, списък на шкафовете вдясно
   const LS=[...asmList(),...extraList(),...P.cabinets.filter(isAcc)],na=P.cabinets.filter(isAcc).length;const{c,g}=pageBase('Поглед отгоре и шкафове',`${asmList().length+extraList().length} бр.${na?' + '+na+' уреда/аксесоара':''} · размерите са в мм, височина без цокъла`);
