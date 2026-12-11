@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Стени: без цокъл под висящ пълнеж</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.12 · Стени: размерите вдясно не се застъпват</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -873,6 +873,24 @@ function tiltPost(k,parts){ /* наклонен рафт (и преместен 
     if(SV){p.box=[xa,xb,u0,u1,z0,z1];p.Wd=r1(len)}else{p.box=[u0,u1,ya,yb,z0,z1];p.L=r1(len)}
     if(th){if(SV)p.sp=poly;else p.fp=poly;p.tilt=th;p.tiltV=SV?'s':'f';if(!/наклон/.test(p.name))p.name+=` (наклон ${th}°)`}p.ov=true}}
 const upRow=k=>!!k.upper||k.type==='endPanel'&&wallZR(k)[0]>300; /* горният ред: горните шкафове и завършваща страница само над плота */
+let WPALE=false,WDASH=false,FRONTC=null;const paleCol=c=>{c=String(c||'').trim();let r,g,b2;const h=/^#?([0-9a-f]{6})$/i.exec(c),q=/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(c);if(h){const n=parseInt(h[1],16);r=n>>16&255;g=n>>8&255;b2=n&255}else if(q){r=+q[1];g=+q[2];b2=+q[3]}else return c;const f=v=>Math.round(v+(255-v)*0.55);return `rgb(${f(r)},${f(g)},${f(b2)})`}; /* блед цвят на материала (за работния PDF) */
+const wc=id=>{const m=mat(id);return WPALE?paleCol(m.texAvg||m.color):m.color}; /* цветът в изгледа на стената; в бледия вариант — от декора на проекта, избелен */
+function cabFrontSvg(k){ /* изглед отпред на един шкаф (детайли за сглобяване): бледите цветове на проекта, вътрешността — с пунктир, размерите */
+  const b=build(k),W=+k.W,H=+k.H,c=+k.c||0,keep=fs,kw=WPALE;WPALE=true;fs=130;let s='';
+  try{const st=col=>`fill:${col};stroke:#000;stroke-width:3.2;vector-effect:non-scaling-stroke`,R=(x0,z0,x1,z1,css)=>`<rect x="${x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="${css}"/>`;
+    if(c>0&&c<=300&&!k.upper)s+=R(0,0,W,c,'fill:#e4e6e7;stroke:#000;stroke-width:.6;vector-effect:non-scaling-stroke');
+    const P0=b.parts.filter(p=>p.box&&!p.hidden&&!['hw','virt','vis'].includes(p.kind)&&!p.noDraw&&!p.mir);
+    for(const p of P0.filter(p=>p.kind!=='door').sort((a,q)=>a.box[3]-q.box[3])){const[x0,x1,,,z0,z1]=p.box;if(x1-x0<=0||z1-z0<=0)continue;
+      if(p.kind==='appl'){s+=R(x0,z0,x1,z1,'fill:#3a3e41;stroke:#000;stroke-width:.8;vector-effect:non-scaling-stroke')+`<text x="${(x0+x1)/2}" y="${-(z0+z1)/2}" dy=".35em" text-anchor="middle" font-size="${fs*0.45}" style="fill:#fff">${p.ap==='oven'?'фурна':'микровълнова'}</text>`;continue}
+      s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(p.m))}"/>`:R(x0,z0,x1,z1,st(wc(p.m)))}
+    for(const p of P0.filter(p=>p.kind==='door')){const[x0,x1,,,z0,z1]=p.box;s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(k.mf))}"/>`:R(x0,z0,x1,z1,st(wc(k.mf)))}
+    for(const p of P0.filter(p=>!['door','appl','back','glass','alu'].includes(p.kind))){const[x0,x1,,,z0,z1]=p.box;if(x1-x0<=0||z1-z0<=0||p.box[3]<+k.D*0.3)continue;
+      s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="fill:none;stroke:#111;stroke-width:1.8;stroke-dasharray:9 5;vector-effect:non-scaling-stroke"/>`:R(x0,z0,x1,z1,'fill:none;stroke:#111;stroke-width:1.8;stroke-dasharray:9 5;vector-effect:non-scaling-stroke')}
+    {const z0=k.upper||c>300?c:0,zt=Math.max(...P0.map(p=>p.box[5]),H);s+=R(0,k.upper||c>300?c:(c>0&&c<=300?0:0),W,zt,'fill:none;stroke:#000;stroke-width:5;vector-effect:non-scaling-stroke')} /* габаритът — с дебела линия */
+    s+=`<g class="fdim">`+chain([0,W],-(k.upper||c>300?c:0)+fs*1.2,1,false,0,W)+chainV([k.upper||c>300?c:0,...(c>0&&c<=300&&!k.upper?[c]:[]),H],-fs*1.4,-1);
+    const sh=P0.filter(p=>p.kind!=='door'&&p.box[1]-p.box[0]>W*0.3&&p.box[5]-p.box[4]<=40&&p.box[4]>c+1&&p.box[5]<H-1).map(p=>p.box[5]);
+    if(sh.length)s+=chainV([c,...sh,H],W+fs*1.2,1);s+=`</g>`;
+    const z0=k.upper||c>300?c:0,vb=[-fs*3.2,-H-fs*1.2,W+fs*6.4,H-z0+fs*3.4];return {s,vb}}finally{fs=keep;WPALE=kw}}
 function wallZR(k,b){ /* височините в изгледа на стената; завършващата страница — колкото е детайлът (напр. само над плота) */
   if(k.type==='endPanel'){const zs=(b||build(k)).parts.filter(p=>p.box&&!p.hidden).flatMap(p=>[p.box[4],p.box[5]]);if(zs.length)return [Math.min(...zs),Math.max(...zs)]}return [+k.c,+k.H]}
 function slopeSil(k){ /* силуетът на скосения гардероб отпред (стени) — [[x,z]…] или null */
@@ -3101,7 +3119,7 @@ function dimH(x0,x1,y,txt,out,flip,far){ // out: -1 текстът е над л�
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" class="dm"/><line x1="${x0-t}" y1="${y+t}" x2="${x0+t}" y2="${y-t}" class="dm"/><line x1="${x1-t}" y1="${y+t}" x2="${x1+t}" y2="${y-t}" class="dm"/>`+
     `<text x="${cx}" y="${ty}" text-anchor="middle" font-size="${fs*0.62}" class="dt" ${flip?`transform="rotate(180 ${cx} ${ty-fs*0.22})"`:''}>${txt}</text>`;
 }
-function dimV(x,y0,y1,txt,side){const t=fs*0.2,cy=(y0+y1)/2,tx=x+side*fs*0.35;
+function dimV(x,y0,y1,txt,side,far){const t=fs*0.2,cy=(y0+y1)/2,tx=x+side*fs*(far?1.15:0.35);
   return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" class="dm"/><line x1="${x-t}" y1="${y0+t}" x2="${x+t}" y2="${y0-t}" class="dm"/><line x1="${x-t}" y1="${y1+t}" x2="${x+t}" y2="${y1-t}" class="dm"/>`+
     `<text x="${tx}" y="${cy}" text-anchor="middle" font-size="${fs*0.58}" class="dt" transform="rotate(-90 ${tx} ${cy})">${txt}</text>`;}
 function chainFar(vals,L){const v=[...new Set(vals.map(x=>Math.round(clamp(x,0,L))))].sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>=1);for(let i=1;i<v.length-1;i+=2){const d=v[i+1]-v[i];if(d<fs*0.4*String(DT(d)).length+fs*0.3)return true}return false}
@@ -3109,8 +3127,8 @@ function chain(vals,y,out,flip,lo,hi){ // верига от съседни ра�
   const v=[...new Set(vals.map(x=>Math.round(clamp(x,lo,hi))))].sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>=1);
   let s='';for(let i=0;i<v.length-1;i++){const a=v[i],b=v[i+1],txt=DT(b-a),narrow=(b-a)<fs*0.4*String(txt).length+fs*0.3;s+=dimH(a,b,y,txt,out,flip,narrow&&i%2===1)}
   return s;}
-function chainV(vals,x,side){const v=[...new Set(vals.map(Math.round))].sort((a,b)=>a-b);let s='';
-  for(let i=0;i<v.length-1;i++)if(v[i+1]-v[i]>=1)s+=dimV(x,-v[i],-v[i+1],DT(v[i+1]-v[i]),side);return s}
+function chainV(vals,x,side){const v=[...new Set(vals.map(Math.round))].sort((a,b)=>a-b).filter((q,i,a)=>i===0||q-a[i-1]>=1);let s='',alt=0;
+  for(let i=0;i<v.length-1;i++){const d=v[i+1]-v[i],txt=DT(d),narrow=d<fs*0.4*String(txt).length+fs*0.3;s+=dimV(x,-v[i],-v[i+1],txt,side,narrow&&(alt++%2===1))}return s} /* тесните отсечки — цифрите през една по-навън, за да не се застъпват */
 function boxIcon(type,x,y,w,h){ // радиатор / ел. табло — картинка в изгледа по стени
   const sw='stroke-width:1;vector-effect:non-scaling-stroke';
   if(type==='radiator'){let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)*0.04}" style="fill:#e9edf0;stroke:#6d7a82;${sw}"/>`;
@@ -3187,7 +3205,8 @@ function wallSvg(){
   const occ=occupancy(wv),items=exItems(R.items).filter(it=>it.wall===wv),bl=blockOcc(wv);
   const hasUp=!INSTALL&&showDims&&(occ.some(o=>o.k.upper)||P.cabinets.some(q=>['wpanel','wshelf','ubottom','dbl'].includes(q.type)&&q.wall===wv)),xU=hasUp?fs*1.6:0; // място отгоре за размерите на горните шкафове
   const XC=showClear&&!INSTALL?fs*(EXP?4.4:3.4):0; /* светли отвори: размерите на стаята — по-навън, за да не застъпват веригите на отворите */
-  const vb=EXP?[-t-fs*5-XC,-H-fs*7.5-xU,L+2*t+fs*10+2*XC,H+fs*15+xU]:[-t-fs*5-XC,-H-fs*5.5-xU,L+2*t+fs*10+2*XC,H+fs*11+xU];
+  const vb=EXP?[-t-fs*5-XC,-H-fs*7.5-xU,L+2*t+fs*14+2*XC,H+fs*15+xU]:[-t-fs*5-XC,-H-fs*5.5-xU,L+2*t+fs*14+2*XC,H+fs*11+xU];
+  const VX=[],vX=x=>{while(VX.some(q=>Math.abs(q-x)<fs*1.0))x+=fs*1.1;VX.push(x);return x}; /* вертикалните вериги на едно място — една до друга, не една върху друга */
   let s=`<rect x="${-t}" y="${-H}" width="${t}" height="${H}" style="fill:var(--wall)"/><rect x="${L}" y="${-H}" width="${t}" height="${H}" style="fill:var(--wall)"/>`+
     `<rect x="0" y="${-H}" width="${L}" height="${H}" style="fill:var(--floor);stroke:var(--fg);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`+
     (()=>{const o=wtex(wv);if(!o)return '';if(o.tex){const tw=+o.w||1000,th=tw*(+o.ar||1);
@@ -3211,17 +3230,17 @@ function wallSvg(){
     return {...q,off:Math.round(Math.min(...ss))}};
   const dblOne=k=>{const ps=build(k).parts.filter(p=>p.box&&!p.hidden);if(k.type!=='dbl'||!ps.length)return ps;const b=[0,1,2,3,4,5].map(i=>i%2?Math.max(...ps.map(p=>p.box[i])):Math.min(...ps.map(p=>p.box[i])));return [{...ps[0],fp:null,box:b}]}; /* сдвоеният — като един детайл */
   for(const k of P.cabinets.filter(q=>['wpanel','wshelf','ubottom','dbl'].includes(q.type)).map(frW).filter(Boolean).sort((a,b)=>wDep(a)-wDep(b))){const on=isSel(k.id); // свободни детайли по стената
-    s+=`<g data-id="${k.id}" style="cursor:pointer">`+dblOne(k).map(p=>p.fp?`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${mat(p.m).color};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1};vector-effect:non-scaling-stroke"/>`:`<rect x="${k.off+p.box[0]}" y="${-p.box[5]}" width="${p.box[1]-p.box[0]}" height="${Math.max(4,p.box[5]-p.box[4])}" style="fill:${mat(p.m).color};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1};vector-effect:non-scaling-stroke"/>`).join('')+
+    s+=`<g data-id="${k.id}" style="cursor:pointer">`+dblOne(k).map(p=>p.fp?`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${wc(p.m)};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1};vector-effect:non-scaling-stroke"/>`:`<rect x="${k.off+p.box[0]}" y="${-p.box[5]}" width="${p.box[1]-p.box[0]}" height="${Math.max(4,p.box[5]-p.box[4])}" style="fill:${wc(p.m)};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1};vector-effect:non-scaling-stroke"/>`).join('')+
       `<text x="${k.off+k.W/2}" y="${-(k.type==='wpanel'?k.c+(+k.fpH||700)/2:k.c)-fs*0.4}" text-anchor="middle" font-size="${fs*0.5}" font-family="IBM Plex Sans,sans-serif" style="fill:var(--fg)">${esc(k.name)}</text></g>`;
     if(showDims){const ps=dblOne(k),zt=Math.max(...ps.map(p=>p.box[5])),zs=k.type==='wshelf'?ps.map(p=>p.box[4]):k.type==='wpanel'?[k.c,zt]:[k.c,zt]; // размери: позиция по стената, ширина, височини от пода
-      s+=`<g class="fdim">`+chainV([0,...zs],Math.min(L,k.off+k.W)+fs*0.7,1)+`</g>`}}
+      s+=`<g class="fdim">`+chainV([0,...zs],vX(Math.min(L,k.off+k.W)+fs*0.7),1)+`</g>`}}
   for(const k of P.cabinets.filter(q=>q.type==='splash'&&q.wall===wv)){const x0=Math.max(0,k.off),x1=Math.min(L,k.off+k.W);
     const fp=build(k).parts.find(p=>p.fp)?.fp,shp=fp?`<polygon points="${fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}"`:`<rect x="${x0}" y="${-k.H}" width="${x1-x0}" height="${k.H-k.c}"`; // с изреза под прозореца
-    s+=`<g data-id="${k.id}" style="cursor:pointer">${shp} style="fill:${mat(k.mf).color};fill-opacity:.55;stroke:${isSel(k.id)?'var(--mark)':'var(--fg)'};stroke-width:${isSel(k.id)?3:1};vector-effect:non-scaling-stroke"/>`+
+    s+=`<g data-id="${k.id}" style="cursor:pointer">${shp} style="fill:${wc(k.mf)};fill-opacity:.55;stroke:${isSel(k.id)?'var(--mark)':'var(--fg)'};stroke-width:${isSel(k.id)?3:1};vector-effect:non-scaling-stroke"/>`+
       `<text x="${(x0+x1)/2}" y="${-(k.H+k.c)/2}" dy=".35em" text-anchor="middle" font-size="${fs*0.55}" font-family="IBM Plex Sans,sans-serif" style="fill:var(--fg)">гръб ${Math.round(k.W)} × ${Math.round(k.H-k.c)}</text></g>`;
-    if(showDims)s+=chainV([k.c,k.H],Math.min(L,k.off+k.W)+fs*0.7,1)}
+    if(showDims)s+=chainV([k.c,k.H],vX(Math.min(L,k.off+k.W)+fs*0.7),1)}
   for(const k of P.cabinets.filter(q=>q.type==='top'&&q.wall===wv)){const tt=+mat(k.mf).t||38,x0=Math.max(0,k.off),x1=Math.min(L,k.off+k.W);
-    s+=`<g data-id="${k.id}" style="cursor:pointer"><rect x="${x0}" y="${-(k.c+tt)}" width="${x1-x0}" height="${tt}" style="fill:${mat(k.mf).color};stroke:${isSel(k.id)?'var(--mark)':'var(--fg)'};stroke-width:${isSel(k.id)?3:1};vector-effect:non-scaling-stroke"/></g>`}
+    s+=`<g data-id="${k.id}" style="cursor:pointer"><rect x="${x0}" y="${-(k.c+tt)}" width="${x1-x0}" height="${tt}" style="fill:${wc(k.mf)};stroke:${isSel(k.id)?'var(--mark)':'var(--fg)'};stroke-width:${isSel(k.id)?3:1};vector-effect:non-scaling-stroke"/></g>`}
   for(const k of P.cabinets.filter(q=>accIn(q)&&q.wall===wv)){const x0=Math.max(0,k.off),x1=Math.min(L,k.off+k.W),on=isSel(k.id),zc=+k.c;
     s+=`<g data-id="${k.id}" style="cursor:pointer">`+(k.acc==='sink'?`<rect x="${k.off+(+k.bowls===3?40+k.W*0.26-10:k.W/2-10)}" y="${-(zc+280)}" width="20" height="280" style="fill:#9aa3a8;stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/><rect x="${k.off+(+k.bowls===3?40+k.W*0.26-10:k.W/2-10)}" y="${-(zc+280)}" width="140" height="22" style="fill:#9aa3a8;stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`:'')+
       `<rect x="${x0}" y="${-(zc+12)}" width="${x1-x0}" height="12" style="fill:${(ACOL[k.acol]||ACOL.white)[1]};stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1};vector-effect:non-scaling-stroke"/>`+
@@ -3242,18 +3261,20 @@ function wallSvg(){
         `<text x="${x+W/2}" y="${yb-h-fs*0.35}" text-anchor="middle" font-size="${fs*0.62}" font-family="IBM Plex Sans,sans-serif" font-weight="600" style="fill:${on?'var(--mark)':'var(--fg)'}">${esc(k.name)}</text></g>`;continue}
     if(o.front){const b=build(k);
       s+=`<g data-id="${k.id}" style="cursor:pointer">${k.type==='col'||k.type==='tfill'||k.upper||+k.c>300||k.type==='nstand'&&(k.nsMount||'legs')!=='plinth'?'':`<rect x="${k.off}" y="${-k.c}" width="${k.W}" height="${k.c}" style="fill:var(--wall);opacity:.45"/>`}`+
-        b.parts.filter(p=>p.name==='Страница до пода').map(p=>`<rect x="${k.off+p.box[0]}" y="${-k.c}" width="${p.box[1]-p.box[0]}" height="${k.c}" style="fill:${mat(k.mc).color};stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`).join('')+
-        (()=>{const sl=slopeSil(k),st=showClear?'fill:#fff':`fill:${mat(k.mc).color};filter:brightness(.72)`,[za,zb]=wallZR(k,b);return sl?`<polygon points="${sl.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${st}"/>`:`<rect x="${k.off}" y="${-zb}" width="${k.W}" height="${zb-za}" style="${st}"/>`})(); // вътрешността (сянка); в светлите отвори — бяло, без гърба
+        b.parts.filter(p=>p.name==='Страница до пода').map(p=>`<rect x="${k.off+p.box[0]}" y="${-k.c}" width="${p.box[1]-p.box[0]}" height="${k.c}" style="fill:${wc(k.mc)};stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`).join('')+
+        (()=>{const sl=slopeSil(k),st=showClear?'fill:#fff':`fill:${wc(k.mc)};filter:brightness(.72)`,[za,zb]=wallZR(k,b);return sl?`<polygon points="${sl.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${st}"/>`:`<rect x="${k.off}" y="${-zb}" width="${k.W}" height="${zb-za}" style="${st}"/>`})(); // вътрешността (сянка); в светлите отвори — бяло, без гърба
       // корпусът детайл по детайл — вижда се, където няма врати (делители, рафтове, дъно, бленди…); отзад напред
       for(const p of b.parts.filter(p=>p.kind!=='door'&&(p.kind!=='hw'||p.gp&&!p.hidden)&&!p.mir&&!p.noDraw&&p.name!=='Страница до пода'&&!((p.vitOf||p.kind==='alu'||/^Витрина/.test(p.name))&&(showClear||k.hideD&&!noHideD))&&true).sort((a,c)=>a.box[3]-c.box[3])){const[x0,x1,y0,y1,z0,z1]=p.box;if(x1-x0<=0||z1-z0<=0)continue;
         if(p.kind==='appl'){s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:#2a2e31;stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke"/>`+(p.ap==='oven'?`<rect x="${k.off+x0+15}" y="${-z1+Math.min(95,(z1-z0)*.18)+15}" width="${x1-x0-30}" height="${(z1-z0)-Math.min(95,(z1-z0)*.18)-30}" style="fill:#16191b;stroke:#8a959b;stroke-width:.6;vector-effect:non-scaling-stroke"/><line x1="${k.off+x0+(x1-x0)*.12}" y1="${-z1+Math.min(95,(z1-z0)*.18)+28}" x2="${k.off+x1-(x1-x0)*.12}" y2="${-z1+Math.min(95,(z1-z0)*.18)+28}" style="stroke:#c5cacd;stroke-width:3;vector-effect:non-scaling-stroke"/>`:`<rect x="${k.off+x1-Math.min(120,(x1-x0)*.22)}" y="${-z1}" width="${Math.min(120,(x1-x0)*.22)}" height="${z1-z0}" style="fill:#c5cacd"/>`)+`<text x="${k.off+(x0+x1)/2}" y="${-(z0+z1)/2}" dy=".35em" text-anchor="middle" font-size="${fs*0.45}" font-family="IBM Plex Sans,sans-serif" style="fill:#fff">${p.ap==='oven'?'фурна':'микровълнова'}</text>`;continue}
         if(p.gp){s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.col||'#b9bec1'};stroke:var(--fg);stroke-width:.5;vector-effect:non-scaling-stroke"/>`;continue} /* Gola профил — и в стените */
-        if(p.fp){s+=`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${mat(p.m).color};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke"/>`;continue}
-        if(p.fr&&!p.fr.ax){s+=`<polygon points="${miterPts(p.fr).map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${mat(p.m).color};stroke:var(--fg);stroke-width:.6;vector-effect:non-scaling-stroke"/>`;continue}
-        const back=/Гръб/.test(p.name);s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.kind==='glass'&&p.glc&&p.glc!=='clear'&&GLCOL[p.glc]?GLCOL[p.glc][1]:back&&(+mat(p.m).t||0)<=5?'#fff':mat(p.m).color};${p.kind==='glass'?'fill-opacity:'+(!p.glc||p.glc==='clear'?.35:.75)+';':''}stroke:var(--fg);stroke-width:.6;stroke-opacity:.7;vector-effect:non-scaling-stroke"/>`}
-      for(const p of b.parts.filter(p=>p.kind==='door'&&!(k.hideD&&!noHideD)&&!showClear)){const[x0,x1,,,z0,z1]=p.box,dst=`fill:${mat(k.mf).color};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke`;
+        if(p.fp){s+=`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${wc(p.m)};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke"/>`;continue}
+        if(p.fr&&!p.fr.ax){s+=`<polygon points="${miterPts(p.fr).map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${wc(p.m)};stroke:var(--fg);stroke-width:.6;vector-effect:non-scaling-stroke"/>`;continue}
+        const back=/Гръб/.test(p.name);s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.kind==='glass'&&p.glc&&p.glc!=='clear'&&GLCOL[p.glc]?GLCOL[p.glc][1]:back&&(+mat(p.m).t||0)<=5?'#fff':wc(p.m)};${p.kind==='glass'?'fill-opacity:'+(!p.glc||p.glc==='clear'?.35:.75)+';':''}stroke:var(--fg);stroke-width:.6;stroke-opacity:.7;vector-effect:non-scaling-stroke"/>`}
+      for(const p of b.parts.filter(p=>p.kind==='door'&&!(k.hideD&&!noHideD)&&!showClear)){const[x0,x1,,,z0,z1]=p.box,dst=`fill:${wc(k.mf)};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke`;
         if(p.fp){s+=`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${dst}"/>`;continue} /* скосена/фигурна врата — по контура */
         s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="${dst}"/>`}
+      if(WPALE&&WDASH&&!showClear)for(const p of b.parts.filter(p=>p.box&&!p.hidden&&!['door','hw','appl','back','glass','alu','virt','vis','mir'].includes(p.kind)&&!p.noDraw)){const[x0,x1,,,z0,z1]=p.box,yb=p.box[3];if(x1-x0<=0||z1-z0<=0||yb<+k.D*0.3)continue; /* блед вариант: вътрешността — с пунктир върху вратите */
+        s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:none;stroke:#333;stroke-width:.7;stroke-dasharray:6 4;vector-effect:non-scaling-stroke"/>`:`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:none;stroke:#333;stroke-width:.7;stroke-dasharray:6 4;vector-effect:non-scaling-stroke"/>`}
       for(const p of b.parts.filter(p=>p.mir&&!(k.hideD&&!noHideD)&&!showClear)){const[x0,x1,,,z0,z1]=p.box,X=k.off+x0,w=x1-x0,h=z1-z0,d=Math.min(w,h)*.35; // огледало — върху вратата
         s+=`<rect x="${X}" y="${-z1}" width="${w}" height="${h}" style="fill:#e6eef2;stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke"/><line x1="${X+w*.2}" y1="${-z0-h*.55}" x2="${X+w*.2+d}" y2="${-z0-h*.55-d}" style="stroke:#9fb3bd;stroke-width:1.2;vector-effect:non-scaling-stroke"/><line x1="${X+w*.3}" y1="${-z0-h*.5}" x2="${X+w*.3+d*.7}" y2="${-z0-h*.5-d*.7}" style="stroke:#9fb3bd;stroke-width:1.2;vector-effect:non-scaling-stroke"/>`}
       {const sl=slopeSil(k),st=`fill:none;stroke:${on?'var(--mark)':'var(--fg)'};stroke-width:${on?3:1.2};vector-effect:non-scaling-stroke`,[za,zb]=wallZR(k,b);s+=sl?`<polygon points="${sl.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${st}"/>`:`<rect x="${k.off}" y="${-zb}" width="${k.W}" height="${zb-za}" style="${st}"/>`}
@@ -3286,7 +3307,7 @@ function wallSvg(){
       else if(isPt(it.type))s+=chainV([0,it.z],it.off+it.w/2+fs*0.7,1);
     }
     const fr=INSTALL?[]:occ.filter(o=>o.front);
-    if(fr.length)s+=chainV([0,...fr.map(o=>o.k.c),...fr.map(o=>o.k.H),H],L+t+fs*1.4+XC,1);
+    if(fr.length)s+=chainV([0,...fr.map(o=>o.k.c),...fr.map(o=>o.k.H),H],Math.max(L+t+fs*2.8+XC,...VX.map(q=>q+fs*1.8)),1); /* по-навън — да не се бие с веригите на шкафовете до стената */
   }
   s+=cdAcc;
   s+=`<text x="${L/2}" y="${-H-fs*3.6-xU}" text-anchor="middle" font-size="${fs*0.85}" font-family="IBM Plex Sans Condensed,sans-serif" font-weight="600" style="fill:var(--fg)">${INSTALL?'План на точките · ':''}Стена ${wv+1} — гледана отвътре${showClear&&occupancy(wv).some(o=>o.front&&o.k.type==='wardrobe')?' · светли отвори':''}</text>`;
@@ -3785,25 +3806,28 @@ function cabBlock(g,k,i,X,Y,W,H,sm,ks){ // един шкаф: заглавие, 
   g.fillStyle='#1a2227';g.font=`600 ${40*q}px ${FC}`;g.fillText(fitText(g,nm,W),X,Y+40*q);
   g.fillStyle='#5a6870';g.font=`${26*q}px ${FF}`;g.fillText(fitText(g,`${tBG(k)} · ${k.W} × ${r1(k.H-k.c)} × ${k.D} мм${k.wall!==null?' · стена '+(k.wall+1):''}`,W),X,Y+80*q);
   g.fillStyle='#1a2227';g.font=`${24*q}px ${FF}`;g.fillText(fitText(g,[noteInfo(k),...(k.mech||[]).map(m=>'⚙ '+m.name+(m.code?' ('+m.code+')':'')+(+m.q>1?' × '+m.q:''))].filter(Boolean).join(' · '),W),X,Y+114*q);
-  const iw=(W-30)/2,ih=sm?Math.round(iw*0.42):Math.round(iw*0.66),iy=Y+136*q;
-  if(NODOOR.includes(k.type)){g.drawImage(shotCab(k,true,Math.round(W),ih),X,iy);g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,W,ih)} // без врати — една картинка
+  const iw=(W-30)/2,ih=FRONTC&&FRONTC[k.id]?Math.round(iw*(sm?0.58:0.8)):sm?Math.round(iw*0.42):Math.round(iw*0.66),iy=Y+136*q;
+  let TX=X,TW=W,ty0=iy+ih+56;const side=!!(FRONTC&&FRONTC[k.id]); /* изглед отпред — чертежът отляво, таблицата до него */
+  if(side){const fc=FRONTC[k.id],dw=Math.round(W*(fc.width>fc.height*1.1?0.42:0.34)),dh=Y+H-iy-10,sc=Math.min(dw/fc.width,dh/fc.height);g.fillStyle='#fff';g.fillRect(X,iy,dw,dh);g.drawImage(fc,X+(dw-fc.width*sc)/2,iy+(dh-fc.height*sc)/2,fc.width*sc,fc.height*sc);g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,dw,dh);TX=X+dw+30;TW=W-dw-30;ty0=iy+40}
+  else if(FRONTC&&FRONTC[k.id]){const fc=FRONTC[k.id],sc=Math.min(W/fc.width,ih/fc.height);g.fillStyle='#fff';g.fillRect(X,iy,W,ih);g.drawImage(fc,X+(W-fc.width*sc)/2,iy+(ih-fc.height*sc)/2,fc.width*sc,fc.height*sc);g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,W,ih);g.fillStyle='#5a6870';g.font=`22px ${FF}`;g.fillText('отпред · пунктир — вътрешността',X+12,iy+ih-14)} /* изглед отпред вместо 3D картинките */
+  else if(NODOOR.includes(k.type)){g.drawImage(shotCab(k,true,Math.round(W),ih),X,iy);g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,W,ih)} // без врати — една картинка
   else{g.drawImage(shotCab(k,true,Math.round(iw),ih),X,iy);g.drawImage(shotCab(k,false,Math.round(iw),ih),X+iw+30,iy);
   g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(X,iy,iw,ih);g.strokeRect(X+iw+30,iy,iw,ih);
   g.fillStyle='#5a6870';g.font=`22px ${FF}`;g.fillText('със затворени врати',X+12,iy+ih-14);g.fillText('без врати и чела',X+iw+42,iy+ih-14)}
   {const ms=(k.mech||[]).filter(m=>MECHIMG[m.th]);let mx=X+W-8;const s0=Math.round(ih*0.42); /* механизмите — снимка в горния десен ъгъл */
     for(const m of ms.slice(0,3)){const im=MECHIMG[m.th],sc=Math.min(s0/im.width,s0/im.height),w=im.width*sc,h=im.height*sc,bw=Math.max(w,150*q);mx-=bw+12;g.fillStyle='#fff';g.fillRect(mx-6,iy+8,bw+12,h+40);g.strokeStyle='#f5b324';g.lineWidth=3;g.strokeRect(mx-6,iy+8,bw+12,h+40);g.drawImage(im,mx+(bw-w)/2,iy+14,w,h);g.fillStyle='#1a2227';g.font=`600 ${18*q}px ${FF}`;g.fillText(fitText(g,m.name,bw+6),mx-2,iy+h+40)}}
   const keep=scope;scope='cab';const rs=rows([k],false,true);scope=keep;
-  const cx=[X,X+W*0.42,X+W*0.56,X+W*0.64,X+W*0.69,X+W*0.78],hd=['Детайл','Дълж.','Шир.','Бр.','Кант','Материал'];
-  let y=iy+ih+56;g.font=`500 24px ${FF}`;g.fillStyle='#5a6870';hd.forEach((t,j)=>{g.textAlign=j>=1&&j<=3?'right':'left';g.fillText(t,j>=1&&j<=3?cx[j+1]-14:cx[j],y)});g.textAlign='left';y+=10;
+  const cx=side?[TX,TX+TW*0.31,TX+TW*0.47,TX+TW*0.6,TX+TW*0.67,TX+TW*0.79]:[TX,TX+TW*0.42,TX+TW*0.56,TX+TW*0.64,TX+TW*0.69,TX+TW*0.78],hd=['Детайл','Дълж.','Шир.','Бр.','Кант','Материал'];
+  let y=ty0;g.font=`500 24px ${FF}`;g.fillStyle='#5a6870';hd.forEach((t,j)=>{g.textAlign=j>=1&&j<=3?'right':'left';g.fillText(t,j>=1&&j<=3?cx[j+1]-14:cx[j],y)});g.textAlign='left';y+=10;
   const rh=Math.min(sm?40:48,(Y+H-y)/Math.max(1,rs.length)),fz=Math.max(18,Math.min(26,rh*0.6));
-  rs.forEach((r,j)=>{y+=rh;if(j%2===0){g.fillStyle='#f3f5f6';g.fillRect(X-8,y-rh+10,W+16,rh)}
-    g.fillStyle='#1a2227';g.font=`${fz}px ${FF}`;g.fillText(fitText(g,r.type,cx[1]-cx[0]-80),X,y);g.font=`${fz}px ${FM}`;g.textAlign='right';
+  rs.forEach((r,j)=>{y+=rh;if(j%2===0){g.fillStyle='#f3f5f6';g.fillRect(TX-8,y-rh+10,TW+16,rh)}
+    g.fillStyle='#1a2227';g.font=`${fz}px ${FF}`;g.fillText(fitText(g,r.type,cx[1]-cx[0]-(side?16:80)),TX,y);g.font=`${fz}px ${FM}`;g.textAlign='right';
     g.fillText(fmt(r.L),cx[2]-14,y);g.fillText(fmt(r.Wd),cx[3]-14,y);g.fillText(String(r.n),cx[4]-14,y);g.textAlign='left';
     g.save();g.translate(cx[4],y-fz);g.scale(fz/30,fz/30);drawEdge(g,0,0,r.e);g.restore();
-    g.font=`${fz}px ${FF}`;g.fillText(fitText(g,mLbl(mat(r.m)),X+W-cx[5]),cx[5],y)});
+    g.font=`${fz}px ${FF}`;g.fillText(fitText(g,mLbl(mat(r.m)),TX+TW-cx[5]),cx[5],y)});
 }
 function cabPageN(i,cnt,quad,AG0){const AG=AG0||asmGroups(),gs=AG.slice(i,i+cnt),ks=gs.map(o=>o.k),n=AG.length,same=gs.some(o=>o.ks.length>1);
-  const{c,g}=pageBase('Шкафове — детайли за сглобяване',`шкаф ${i+1}${ks.length>1?'–'+(i+ks.length):''} от ${n} · размерите са в мм, височина без цокъла`+(same?' · бройките в таблицата са за един шкаф':''));
+  const{c,g}=pageBase('Шкафове — детайли за сглобяване',`шкаф ${i+1}${ks.length>1?'–'+(i+ks.length):''} от ${n} · размерите са в мм, височина без цокъла${FRONTC?' · изглед отпред, пунктир — вътрешността':''}`+(same?' · бройките в таблицата са за един шкаф':''));
   const W=(PGW-160-80)/2,top=220,fullH=PGH-260;g.fillStyle='#d0d7db';
   if(ks.length>1)g.fillRect(80+W+39,230,2,PGH-290);
   if(quad){const hh=(fullH-50)/2;if(ks.length>2)g.fillRect(80,top+hh+24,PGW-160,2);
