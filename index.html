@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Колона фурна + МВ — без дъно</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Колона фурна + МВ — без дъно, фурната долу</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1573,7 +1573,7 @@ function buildRaw(k){
   let colA=0,colTop=0;
   if(isCol){ // колона над отделен долен шкаф: фурна (стъпва на дъното) · микровълнова · горна врата
     // зоните се мерят отпред от долния ръб на корпуса: фурна + микровълнова + горна зона = височината
-    const fH=isFr?H-c:+k.fridgeH||1800,ovH=isFr?fH:+k.ovenH||600,mwH=isFr||k.mwOn===false?0:Math.max(0,+k.mwH||0),b=c+ovH,top=b+mwH,a=c+T;colA=a;colTop=top;
+    const fH=isFr?H-c:+k.fridgeH||1800,ovH=isFr?fH:+k.ovenH||600,mwH=isFr||k.mwOn===false?0:Math.max(0,+k.mwH||0),b=c+ovH,top=b+mwH,a=c+(!isFr&&((k.pOv||{})['Дъно#1']||{}).hide?0:T);colA=a;colTop=top; /* без дъно — фурната стъпва на долния шкаф */
     if(!isFr&&top+T+100>H-T)warn.push('Не остава място за горната врата — намали нишите или увеличи височината.');
     const ds=Math.max(0,+(k.divShort??50)); // делителите са по-плитки отзад — за вентилация на уредите
     const div=(z0,z1)=>add('Делител',W-2*T,Dk-bIn-ds,k.mc,[1,0,0,0],[T,W-T,bIn+ds,Dk,z0,z1]);
