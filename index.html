@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Стени: номерата не върху уредите</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · План: по стената — само нейните шкафове</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -3397,7 +3397,7 @@ function openFloor(p){ // отворена стая: подът — по сте�
       if(t>1&&u>1){const Q=[A[0]+d1[0]*t,A[1]+d1[1]*t],P2=[...p,Q];if(validRoom(P2,false))return P2}}}
   return p}
 function planChains(i){ /* веригите по стената (отвън навън): долни шкафове, горни, врати/прозорци, обща дължина — еднаквите се показват веднъж */
-  const w=wallInfo(i),ocA=occupancy(i),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))];
+  const w=wallInfo(i),ocA=occupancy(i).filter(o=>o.k.wall===i||o.k.wall==null),ocU=[...ocA.filter(o=>o.k.upper||(+o.k.H>=1700&&!isAcc(o.k))),...P.cabinets.filter(q=>['wpanel','wshelf','ubottom'].includes(q.type)&&q.wall===i&&!ocA.some(o=>o.k===q)).map(k=>({k,s0:+k.off,s1:+k.off+ +k.W}))];
   const its=exItems(P.room.items).filter(q=>q.wall===i),oc=ocA.filter(o=>!o.k.upper),bo=blockOcc(i),L=w.len,out=[],seen=new Set();
   const add=v=>{const k=[...new Set(v.map(x=>Math.round(clamp(x,0,L))))].sort((a,b)=>a-b).join(',');if(seen.has(k))return;seen.add(k);out.push(v)};
   if(oc.length||bo.length)add([0,L,...oc.flatMap(o=>[o.s0,o.s1]),...bo.flatMap(b=>[b.s0,b.s1])]);
