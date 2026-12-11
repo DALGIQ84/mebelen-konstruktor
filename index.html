@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.10 · Скосен таван и делител — ъгъл на среза</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.11 · Колона фурна + МВ — без дъно</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -4032,7 +4032,7 @@ const KITCHEN=[
     {name:'Съдомиялна за вграждане',p:{type:'dw',W:600}}]},
   {cat:'Колони',items:[
     {name:'Колона с 2 врати',p:{W:600,H:2100,doors:2,sh:4,top:'full'}},
-    {name:'Колона фурна + микровълнова',p:{type:'col',W:600,c:860,H:2200,ovenH:600,mwH:380,topSh:1}},
+    {name:'Колона фурна + микровълнова',p:{type:'col',W:600,c:860,H:2200,ovenH:600,mwH:380,topSh:1,pOv:{'Дъно#1':{hide:true}}}} /* по подразбиране без дъно — стъпва на долния шкаф; връща се от „Детайли“ */,
     {name:'Шкаф за хладилник',p:{type:'fridge',W:600,c:100,H:1920,frDoors:1}},
     {name:'Колона перална + сушилня',p:{type:'wash',W:650,D:650,H:2000,c:0,plinth:false,washH:850,slide:'s1',doors:0}},
     {name:'Отворен шкаф (етажерка)',p:{W:600,H:2100,open:true,doors:0,sh:5,top:'full',split:3}},
