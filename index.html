@@ -3410,7 +3410,9 @@ function inHits(i,rows,ex=0){ /* колко пъти веригите навът
   return n}
 function inPlace(i,rows){let best={ex:0,n:inHits(i,rows)};for(let ex=100;best.n&&ex<=1500;ex+=100){const n=inHits(i,rows,ex);if(!n)return{ex,n:0}}return best} /* навътре — колкото трябва, за да не минава през шкафовете */
 function upOverD(k){ /* долен шкаф под горен (в плана се застъпват) — дълбочината на горния, за да се свали името отпред */
-  if(k.upper||k.wall==null)return 0;const a=+k.off,b=a+ +k.W;let d=0;for(const q of P.cabinets)if(q!==k&&q.upper&&q.wall===k.wall&&+q.off<b-1&&+q.off+ +q.W>a+1)d=Math.max(d,+q.D||0);return d&&d<+k.D-50?d:0}
+  if(k.wall==null)return 0;const a=+k.off,b=a+ +k.W;let d=0;for(const q of P.cabinets)if(q!==k&&!!q.upper!==!!k.upper&&q.wall===k.wall&&+q.off<b-1&&+q.off+ +q.W>a+1)d=Math.max(d,+q.D||0);return d}
+function planLabelY(k){ /* горен и долен един върху друг: долният — отпред (в откритата част), горният — отзад; при еднаква дълбочина — по 1/3 */
+  const D=+k.D,d=upOverD(k);if(!d)return D/2;if(k.upper)return d>=D-50?D*0.3:D/2;return d<D-50?(d+D)/2:D*0.7}
 function planSvg(){
   const R=P.room,b=roomBox(),span=Math.max(b[1]-b[0],b[3]-b[2]);fs=span/40*(EXP?1.3:1); /* в PDF-а — по-едри цифри */
   const CH=[...Array(N()).keys()].map(i=>planChains(i)),m=Math.max(R.t+span*0.12,R.t+fs*(1.1+2.4*Math.max(1,...CH.map(c=>c.length))+1.4)); /* полето — колкото да влязат всички вериги */
@@ -3478,7 +3480,7 @@ function planSvg(){
       <line x1="0" y1="${Dk}" x2="${k.W}" y2="${Dk}" style="stroke:var(--fg);stroke-width:3;stroke-dasharray:20 14;opacity:.5"/>
       ${k.type==='endPanel'?'':`<line x1="0" y1="${k.D}" x2="${k.W}" y2="${k.D}" style="stroke:${mat(k.mf).color};stroke-width:22"/>`}
       ${k.gV&&k.gV!=='none'?build(k).parts.filter(p=>p.pl&&/Gola C вертикален/.test(p.name)||/Летва Gola/.test(p.name)).map(p=>p.pl?`<polygon points="${p.pl.map(q=>q.join(',')).join(' ')}" style="fill:${p.col||'#9aa0a5'};stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`:`<rect x="${p.box[0]}" y="${p.box[2]}" width="${p.box[1]-p.box[0]}" height="${p.box[3]-p.box[2]}" style="fill:${mat(k.mc).color};stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke"/>`).join(''):''}
-      ${k.W<150?'':(()=>{const uy=upOverD(k),ty=uy?(uy+ +k.D)/2:k.D/2;return `<text x="${k.W/2}" y="${ty}" text-anchor="middle" font-size="${fs*.85}" font-family="IBM Plex Sans,sans-serif" font-weight="600" dy=".35em" transform="rotate(${-k.rot} ${k.W/2} ${ty})" style="fill:var(--fg)">${esc(k.name)}</text>`})()}</g>`; /* само името — размерите са по стената отвън; под горен шкаф — в откритата част отпред */
+      ${k.W<150?'':(()=>{const ty=planLabelY(k);return `<text x="${k.W/2}" y="${ty}" text-anchor="middle" font-size="${fs*.85}" font-family="IBM Plex Sans,sans-serif" font-weight="600" dy=".35em" transform="rotate(${-k.rot} ${k.W/2} ${ty})" style="fill:var(--fg)">${esc(k.name)}</text>`})()}</g>`; /* само името — размерите са по стената отвън; под горен шкаф — в откритата част отпред */
   }
   if(tab==='room')R.pts.forEach((p,j)=>{s+=`<circle data-v="${j}" cx="${p[0]}" cy="${p[1]}" r="${fs*0.5}" style="fill:var(--panel);stroke:var(--accent);stroke-width:${fs*0.18};cursor:grab"/>`});
   if(EXP&&INSTALL)s+=`<text x="${vb[0]+fs}" y="${vb[1]+fs*1.4}" font-size="${fs*0.7}" font-family="IBM Plex Sans,sans-serif" style="fill:var(--muted)">${esc(pName())}${P.name?' · ':''}${INSTALL?'План на точките · ':''}План · ${new Date().toLocaleDateString('bg-BG')} · мм</text>`;
