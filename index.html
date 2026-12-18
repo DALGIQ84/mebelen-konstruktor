@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.16 · Фрезовка М6 (ивица 16 мм V90 + заоблен вътрешен профил)</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.18 · Фрезовките се виждат и в „Стени“ и в изгледа отпред в PDF-а</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -882,8 +882,8 @@ function cabFrontSvg(k){ /* изглед отпред на един шкаф (д
     const P0=b.parts.filter(p=>p.box&&!p.hidden&&!['hw','virt','vis'].includes(p.kind)&&!p.noDraw&&!p.mir);
     for(const p of P0.filter(p=>p.kind!=='door').sort((a,q)=>a.box[3]-q.box[3])){const[x0,x1,,,z0,z1]=p.box;if(x1-x0<=0||z1-z0<=0)continue;
       if(p.kind==='appl'){s+=R(x0,z0,x1,z1,'fill:#3a3e41;stroke:#000;stroke-width:.8;vector-effect:non-scaling-stroke')+`<text x="${(x0+x1)/2}" y="${-(z0+z1)/2}" dy=".35em" text-anchor="middle" font-size="${fs*0.45}" style="fill:#fff">${p.ap==='oven'?'фурна':'микровълнова'}</text>`;continue}
-      s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(p.m))}"/>`:R(x0,z0,x1,z1,st(wc(p.m)))}
-    for(const p of P0.filter(p=>p.kind==='door')){const[x0,x1,,,z0,z1]=p.box;s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(k.mf))}"/>`:R(x0,z0,x1,z1,st(wc(k.mf)))}
+      s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(p.m))}"/>`:R(x0,z0,x1,z1,st(wc(p.m)))+fzSvg(k,p,0)}
+    for(const p of P0.filter(p=>p.kind==='door')){const[x0,x1,,,z0,z1]=p.box;s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="${st(wc(k.mf))}"/>`:R(x0,z0,x1,z1,st(wc(k.mf)))+fzSvg(k,p,0)}
     for(const p of P0.filter(p=>!['door','appl','back','glass','alu'].includes(p.kind))){const[x0,x1,,,z0,z1]=p.box;if(x1-x0<=0||z1-z0<=0||p.box[3]<+k.D*0.3)continue;
       s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>u+','+(-v)).join(' ')}" style="fill:none;stroke:#111;stroke-width:1.8;stroke-dasharray:9 5;vector-effect:non-scaling-stroke"/>`:R(x0,z0,x1,z1,'fill:none;stroke:#111;stroke-width:1.8;stroke-dasharray:9 5;vector-effect:non-scaling-stroke')}
     {const z0=k.upper||c>300?c:0,zt=Math.max(...P0.map(p=>p.box[5]),H);s+=R(0,k.upper||c>300?c:(c>0&&c<=300?0:0),W,zt,'fill:none;stroke:#000;stroke-width:5;vector-effect:non-scaling-stroke')} /* габаритът — с дебела линия */
@@ -3276,10 +3276,10 @@ function wallSvg(){
         if(p.gp){s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.col||'#b9bec1'};stroke:var(--fg);stroke-width:.5;vector-effect:non-scaling-stroke"/>`;continue} /* Gola профил — и в стените */
         if(p.fp){s+=`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${wc(p.m)};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke"/>`;continue}
         if(p.fr&&!p.fr.ax){s+=`<polygon points="${miterPts(p.fr).map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:${wc(p.m)};stroke:var(--fg);stroke-width:.6;vector-effect:non-scaling-stroke"/>`;continue}
-        const back=/Гръб/.test(p.name);s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.kind==='glass'&&p.glc&&p.glc!=='clear'&&GLCOL[p.glc]?GLCOL[p.glc][1]:back&&(+mat(p.m).t||0)<=5?'#fff':wc(p.m)};${p.kind==='glass'?'fill-opacity:'+(!p.glc||p.glc==='clear'?.35:.75)+';':''}stroke:var(--fg);stroke-width:.6;stroke-opacity:.7;vector-effect:non-scaling-stroke"/>`}
+        const back=/Гръб/.test(p.name);s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:${p.kind==='glass'&&p.glc&&p.glc!=='clear'&&GLCOL[p.glc]?GLCOL[p.glc][1]:back&&(+mat(p.m).t||0)<=5?'#fff':wc(p.m)};${p.kind==='glass'?'fill-opacity:'+(!p.glc||p.glc==='clear'?.35:.75)+';':''}stroke:var(--fg);stroke-width:.6;stroke-opacity:.7;vector-effect:non-scaling-stroke"/>`+fzSvg(k,p,k.off)}
       for(const p of b.parts.filter(p=>p.kind==='door'&&!(k.hideD&&!noHideD)&&!showClear)){const[x0,x1,,,z0,z1]=p.box,dst=`fill:${wc(k.mf)};stroke:var(--fg);stroke-width:.8;vector-effect:non-scaling-stroke`;
         if(p.fp){s+=`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="${dst}"/>`;continue} /* скосена/фигурна врата — по контура */
-        s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="${dst}"/>`}
+        s+=`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="${dst}"/>`+fzSvg(k,p,k.off)}
       if(WPALE&&WDASH&&!showClear)for(const p of b.parts.filter(p=>p.box&&!p.hidden&&!['door','hw','appl','back','glass','alu','virt','vis','mir'].includes(p.kind)&&!p.noDraw)){const[x0,x1,,,z0,z1]=p.box,yb=p.box[3];if(x1-x0<=0||z1-z0<=0||yb<+k.D*0.3)continue; /* блед вариант: вътрешността — с пунктир върху вратите */
         s+=p.fp?`<polygon points="${p.fp.map(([u,v])=>(k.off+u)+','+(-v)).join(' ')}" style="fill:none;stroke:#333;stroke-width:.7;stroke-dasharray:6 4;vector-effect:non-scaling-stroke"/>`:`<rect x="${k.off+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}" style="fill:none;stroke:#333;stroke-width:.7;stroke-dasharray:6 4;vector-effect:non-scaling-stroke"/>`}
       for(const p of b.parts.filter(p=>p.mir&&!(k.hideD&&!noHideD)&&!showClear)){const[x0,x1,,,z0,z1]=p.box,X=k.off+x0,w=x1-x0,h=z1-z0,d=Math.min(w,h)*.35; // огледало — върху вратата
@@ -5096,6 +5096,21 @@ function frezOf(k){if(!k)return null;const id=k.frez;if(!id){const m=mat(k.mf);i
   const md=fzModOf(id);if(md)return md;try{return libAll().items.find(i=>i.id===id&&String(i.folder||'').startsWith('Фрезовки/'))||null}catch(e){return null}} /* фрезовката на МДФ фронтовете на шкафа */
 function isFront(p){return p.kind==='door'||/^Чело(?! вътр)/.test(p.name||'')}
 const FRZ_FREE=['wpanel','wshelf','dbl','ubottom','filler','tfill','endPanel','top','splash','plinthRun'];
+function fzSvg(k,p,ox){ /* фрезовката в 2D изгледите (стени, изглед отпред): линиите на модела върху фронта; при обща фрезовка — по общия правоъгълник, изрязано по детайла */
+  try{const fz=frezOf(k);if(!fz||!p.box||p.hidden||p.fp||!frezPart(k,p)||!mat(p.m).mdf||frezWH(p)[2]!=='y')return '';
+  const[x0,x1,,,z0,z1]=p.box,R=fzRect(k),X0=R?R.x0:x0,X1=R?R.x1:x1,Z0=R?R.z0:z0,Z1=R?R.z1:z1,RW=X1-X0,RH=Z1-Z0,M=fz.model?FZMOD[fz.model]:null,fw=+fz.w||60,mn=+fz.fmin||0;
+  if(RW<2*fw+40||RH<2*fw+40||mn&&Math.min(RW,RH)<mn)return '';
+  const st='fill:none;stroke:#4a4740;stroke-width:.7;vector-effect:non-scaling-stroke',st2='fill:none;stroke:#8a857a;stroke-width:.6;vector-effect:non-scaling-stroke',id='fzc'+(++fzSvg.n);
+  const rc=(o,sty,rx=0,fill)=>RW-2*o>2&&RH-2*o>2?`<rect x="${ox+X0+o}" y="${-(Z1-o)}" width="${RW-2*o}" height="${RH-2*o}" rx="${rx}" style="${sty}${fill?';fill:'+fill:''}"/>`:'';
+  let g='';const gl=/^g/.test(fz.var||'');
+  if(M){if(M.stile){const v=M.stile;g+=`<path d="M ${ox+X0+v} ${-Z1} V ${-Z0} M ${ox+X1-v} ${-Z1} V ${-Z0} M ${ox+X0+v} ${-(Z1-v)} H ${ox+X1-v} M ${ox+X0+v} ${-(Z0+v)} H ${ox+X1-v}" style="${st}"/>`}
+    const r0=M.V?0:(M.D||0)/2;
+    if(gl){g+=rc(fw,st,r0,'#cfe6ee;fill-opacity:.8');if(fz.var==='gq'){const pw=RW-2*fw,ph=RH-2*fw,{bw,nc,nr,cw,ch}=fzGrid(pw,ph,k);for(let i=1;i<nc;i++)g+=`<rect x="${ox+X0+fw+i*cw+(i-1)*bw}" y="${-(Z1-fw)}" width="${bw}" height="${ph}" style="fill:${wc(p.m)};${st2}"/>`;for(let j=1;j<nr;j++)g+=`<rect x="${ox+X0+fw}" y="${-(Z1-fw-j*ch-(j-1)*bw)}" width="${pw}" height="${bw}" style="fill:${wc(p.m)};${st2}"/>`}}
+    else if(M.kind==='pock'){g+=rc(fw,st)+rc(fw+M.fd,st2)}
+    else{g+=rc(fw,st,r0)+rc(fw+M.D,st);if(M.vEdge)g+=rc(fw+3,st2)+rc(fw+M.D-3,st2);if(M.bevel)g+=rc(fw+M.D+M.bevel,st2);if(M.cove)g+=rc(fw+M.D+M.cove.off,st)+rc(fw+M.D+M.cove.off+M.cove.w,st2)}}
+  else{g+=rc(fw,st);if(/стъкло/i.test(fz.mtype||''))g=rc(fw,st,0,'#cfe6ee;fill-opacity:.8')}
+  return `<clipPath id="${id}"><rect x="${ox+x0}" y="${-z1}" width="${x1-x0}" height="${z1-z0}"/></clipPath><g clip-path="url(#${id})">${g}</g>`}catch(e){return ''}}
+fzSvg.n=0;
 function frezPart(k,p){return isFront(p)||FRZ_FREE.includes(k.type)&&p.m===k.mf&&(k.type!=='dbl'||/горна|лицева/.test(p.name||''))} /* сдвоен — само горната/лицевата плоскост */ /* при свободните детайли — всяка част от материала на лицето */
 function frezWH(p){ /* лицевите размери: тънката ос е дебелината */const b=p.box,dx=b[1]-b[0],dy=b[3]-b[2],dz=b[5]-b[4],t=Math.min(dx,dy,dz);return t===dy?[dx,dz,'y']:t===dz?[dx,dy,'z']:[dy,dz,'x']}
 function mdfNote(k,p){const m=mat(p.m);if(!m.mdf)return '';const fz=frezPart(k,p)&&frezOf(k);return 'боя'+(m.decN?' '+m.decN:'')+(m.fin&&FIN[m.fin]?' '+FIN[m.fin][0].toLowerCase():'')+(m.p2?' · 2 страни':'')+(fz?' · фрез. '+fz.name:'')}
