@@ -169,12 +169,12 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.19 · Горните менюта в новия стил (оранжева лента, иконки, таб)</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.24 · Поправки от общата проверка: отваряне с двоен клик, кеш, CSV, фронтове за KRAFTCNC, KRAFTSPACE</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
       <label class="item" id="lOpen" style="cursor:pointer"><span>Отвори проект…<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+O</kbd></span><small>файл от компютъра</small><input type="file" id="openFile" accept=".kraft,.json,.txt,application/json" hidden></label>
-      <label class="item" id="lKsp" style="cursor:pointer"><span>Внеси от KRAFTSPACE…</span><small>стаите от файл .kspace — като нови стаи в проекта</small><input type="file" id="kspFile" accept=".kspace,.json,application/json" hidden></label>
+      <label class="item" id="lKsp" style="cursor:pointer"><span>Внеси от KRAFTSPACE…</span><small>стаите от файл .kspace — като нови стаи в проекта</small><input type="file" id="kspFile" accept=".kspace,.json,.txt,application/json,text/plain" hidden></label>
       <button class="item" id="bSave"><span>Запази<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+S</kbd></span><small id="bSaveSm">като файл на компютъра</small></button>
       <button class="item" id="bSaveAs" hidden><span>Запази като…<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+Shift+S</kbd></span><small>нов файл / друга папка</small></button>
       <div style="border-top:1px solid var(--line);margin:4px 0"></div>
@@ -189,6 +189,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
     <div class="ddm" id="cutMenu" hidden >
       <button class="item" data-cut="copy-all"><span>Копирай целия проект</span><small>всички стаи · за поставяне в OptiCut или в разкроя</small></button><button class="item" data-cut="copy-room" id="cutRoomIt" hidden><span>Копирай тази стая</span><small>само шкафовете в отворената стая</small></button>
       <button class="item" data-cut="copy-cab"><span>Копирай избрания шкаф</span><small>само детайлите на избрания</small></button>
+      <button class="item" data-cut="cnc-fronts"><span>Копирай фронтовете за KRAFTCNC</span><small>само МДФ фронтовете на целия проект · име, височина, ширина, брой</small></button>
       <div style="border-top:1px solid var(--line);margin:4px 0"></div>
       <button class="item" data-cut="csv"><span>Запази като CSV</span><small>отваря се в Excel и се импортира в OptiCut</small></button>
       <button class="item" data-cut="txt"><span>Запази като текст (.txt)</span><small>колони с табулация, като копирането</small></button>
@@ -560,20 +561,37 @@ function newRoomObj(){return{h:P.room.h,t:P.room.t,pts:SHAPES.rect(3600,3000),sh
 function addRoom(copyOf){const n=P.rooms.length+1;let o;if(copyOf!=null){const src=roomOf(copyOf),c=JSON.parse(JSON.stringify(src)),ids={};for(const k of c.cabinets){const ni=uid();ids[k.id]=ni;k.id=ni}for(const k of c.cabinets)for(const f of['cdW','grpOf'])if(k[f]&&ids[k[f]])k[f]=ids[k[f]];
     const tx=src.room;if(tx.ftex&&tx.ftex.tex&&c.room.ftex)c.room.ftex.tex=tx.ftex.tex;o={name:P.rooms[copyOf].name+' (копие)',room:c.room,cabinets:c.cabinets,materials:matsCopy(src.materials)}}
   else o={name:'Стая '+n,room:newRoomObj(),cabinets:[],materials:matsCopy(P.materials)};P.rooms.push(o);switchRoom(P.rooms.length-1);P.example=false;save();toast(`„${P.rooms[P.ri].name}“ — ${copyOf!=null?'копие':'нова празна стая; начертай стените от „Стая“'}`)}
-function importKspace(txt){ /* внос на стаи от KRAFTSPACE (.kspace) — всяка стая става нова стая в проекта; форматът съвпада с P.room */
-  let d;try{d=JSON.parse(txt)}catch(e){toast('Файлът не е валиден .kspace');return}
-  if(!d||d.format!=='kraftspace-rooms'||!Array.isArray(d.rooms)||!d.rooms.length){toast('Това не е файл от KRAFTSPACE (няма стаи)');return}
-  const first=P.rooms.length;let notes=0;
-  const empty=!!P.example||P.rooms.every((r,i)=>!((i===(P.ri|0)?P.cabinets:r.cabinets)||[]).length),title=String(d.project&&d.project.title||'').trim(); /* нов/празен проект → името от KRAFTSPACE, без да пита */
+function importKspace(txt){ /* внос на стаи от KRAFTSPACE (.kspace) — всяка стая става нова стая в проекта (или обновява вече внесена); форматът съвпада с P.room */
+  let d;try{d=JSON.parse(txt)}catch(e){toast('Файлът не е валиден .kspace');return false}
+  if(!d||d.format!=='kraftspace-rooms'||!Array.isArray(d.rooms)||!d.rooms.length){toast('Това не е файл от KRAFTSPACE (няма стаи)');return false}
+  const first=P.rooms.length;let notes=0,upd=0;
+  const empty=!!P.example||P.rooms.every((r,i)=>!((i===(P.ri|0)?P.cabinets:r.cabinets)||[]).length),title=String(d.project&&d.project.title||'').trim(),pid=d.project&&d.project.id||''; /* нов/празен проект → името от KRAFTSPACE, без да пита */
+  const roomAt=i=>i===(P.ri|0)?P.room:P.rooms[i].room,touched=[];
   for(const r of d.rooms){if(!Array.isArray(r.pts)||r.pts.length<2)continue;const q=String(r.name||'').trim()||'Стая '+(P.rooms.length+1); /* името на стаята — както е в KRAFTSPACE, без преименуване */
-    const items=(r.items||[]).filter(it=>ITEM[it.type]).map(it=>itemDef(it.type,{wall:it.wall,off:it.off,w:it.w,h:it.h,z:it.z,d:it.d??0,hinge:it.hinge??'L',...(it.type==='balcony'?{dw:it.dw,ds:it.ds}:{})}));
-    const room={h:+r.h||2600,t:P.room.t,pts:r.pts.map(p=>[+p[0],+p[1]]),open:!!r.open,shape:null,items,wtex:{}};
-    const ks={wallNotes:r.wallNotes||[],notes:r.notes||'',dims:r.dims||[],project:d.project||null,created:d.created||''};if(ks.notes||ks.wallNotes.some(Boolean))notes++;room.kspace=ks; /* бележките от обекта — пазят се към стаята */
-    P.rooms.push({name:q,room,cabinets:[],materials:matsCopy(P.materials)})}
-  if(P.rooms.length===first){toast('Във файла няма стаи за внасяне');return}
-  for(let i=P.rooms.length-1;i>=first;i--){switchRoom(i);normalize();placeAll()}
+    const items=(r.items||[]).filter(it=>ITEM[it.type]).map(it=>{const o=itemDef(it.type,{wall:it.wall,off:it.off,w:it.w,h:it.h,z:it.z,d:it.d??0,hinge:it.hinge??'L',...(it.type==='balcony'?{dw:it.dw,ds:it.ds}:{})});if(it.note)o.note=String(it.note);if(it.measured===false)o.measured=false;return o}); /* бележката и „мерено ли е“ — пазят се на елемента */
+    const ks={wallNotes:r.wallNotes||[],notes:r.notes||'',dims:r.dims||[],walls:Array.isArray(r.walls)?r.walls.map(w=>({len:w&&w.len,measured:!(w&&w.measured===false)})):[],project:d.project||null,roomId:r.id||'',created:d.created||''};
+    if(ks.notes||ks.wallNotes.some(Boolean)||items.some(o=>o.note))notes++;
+    /* вече внасяна ли е: по project.id + rooms[].id, а в старите файлове — по името на стаята и project.title */
+    let j=-1;for(let i=0;i<P.rooms.length;i++){const k2=(roomAt(i)||{}).kspace;if(!k2)continue;const kp=k2.project||{};
+      if(pid&&r.id&&k2.roomId?(kp.id===pid&&k2.roomId===r.id):(P.rooms[i].name===q&&String(kp.title||'').trim()===title)){j=i;break}}
+    if(j>=0&&confirm(`„${q}“ вече е внасяна от KRAFTSPACE.\n\nOK — обнови стените и елементите (шкафовете остават)\nОтказ — добави като нова стая`)){
+      const R=roomAt(j);R.h=+r.h||R.h||2600;R.pts=r.pts.map(p=>[+p[0],+p[1]]);R.open=!!r.open;R.shape=null;R.items=items;R.kspace=ks;upd++;touched.push(j);continue}
+    const room={h:+r.h||2600,t:P.room.t,pts:r.pts.map(p=>[+p[0],+p[1]]),open:!!r.open,shape:null,items,wtex:{},kspace:ks}; /* бележките от обекта — пазят се към стаята */
+    P.rooms.push({name:q,room,cabinets:[],materials:matsCopy(P.materials)});touched.push(P.rooms.length-1)}
+  if(!touched.length){toast('Във файла няма стаи за внасяне');return false}
+  const back=P.ri|0;for(const i of [...touched].reverse()){switchRoom(i);normalize();placeAll()}
+  if(!(P.rooms.length>first)&&back!==(P.ri|0))switchRoom(back);
   if(empty&&title){P.name=title;if(typeof setTitle==='function')setTitle()}
-  P.example=false;save();renderRoomTabs();toast(`Внесени ${P.rooms.length-first} стаи от KRAFTSPACE`+(empty&&title?` · проект „${title}“`:'')+(notes?` · бележки от обекта в ${notes}`:''))}
+  P.example=false;save();renderRoomTabs();if(tab==='room')renderRoom();
+  const nw=P.rooms.length-first;toast([nw?`Внесени ${nw} стаи от KRAFTSPACE`:'',upd?`обновени ${upd}`:''].filter(Boolean).join(' · ')+(empty&&title?` · проект „${title}“`:'')+(notes?` · бележки от обекта в ${notes} — виж „Стая“`:''));return true}
+function ksNotesHtml(){ /* бележките от KRAFTSPACE към стаята — в таба „Стая“ */
+  const ks=P.room.kspace;const its=(P.room.items||[]).filter(o=>o.note||o.measured===false);if(!ks&&!its.length)return '';const k=ks||{},L=[];
+  if(k.notes)L.push(`<div><b>Стаята:</b> ${esc(k.notes)}</div>`);
+  (k.wallNotes||[]).forEach((t,i)=>{if(t)L.push(`<div><b>Стена ${i+1}:</b> ${esc(t)}</div>`)});
+  (k.walls||[]).forEach((w,i)=>{if(w&&w.measured===false)L.push(`<div><b>Стена ${i+1}:</b> дължината е по рисунка, не е мерена</div>`)});
+  for(const o of its){const nm=(ITEM[o.type]||{}).name||o.type;L.push(`<div><b>${esc(nm)}, стена ${(+o.wall|0)+1}:</b> ${o.note?esc(o.note):''}${o.measured===false?`${o.note?' · ':''}<span style="color:#b07000">по рисунка, не е мерено</span>`:''}</div>`)}
+  if((k.dims||[]).length)L.push(`<div><b>Размери:</b> ${k.dims.map(x=>`${esc(x.label||'')} ${esc(String(x.v??''))}`).join(' · ')}</div>`);
+  if(!L.length)return '';return `<div class="sub">Бележки от обекта (KRAFTSPACE)</div><div style="grid-column:1/-1;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:3px">${L.join('')}</div>`}
 $('#kspFile')?.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{importKspace(String(rd.result));e.target.value=''};rd.readAsText(f,'utf-8')});
 function delRoom(i){if(P.rooms.length<2)return;const nm=P.rooms[i].name;if(!confirm(`Да изтрия ли „${nm}“ с всичките ѝ шкафове?`))return;if(i===(P.ri|0)){const j=i?i-1:1;switchRoom(j)}P.rooms.splice(i,1);if(P.ri>i)P.ri--;save();renderRoomTabs();renderTable();toast(`„${nm}“ е изтрита`)}
 function renameRoom(i){const n=(prompt('Име на стаята:',P.rooms[i].name)||'').trim();if(!n)return;P.rooms[i].name=n;save();renderRoomTabs();if(typeof renderTable==='function')renderTable()}
@@ -2058,9 +2076,16 @@ function renderTable(){if(tab==='hw')setTimeout(renderHwPane,0);if(tblMode==='hw
 function cutRows(sc,withSz){if(sc==='proj'){if(nRooms()<2)return cutRows('all',withSz);const m=new Map();for(let i=0;i<P.rooms.length;i++)for(const r of withRoom(i,()=>cutRows('all',withSz))){const key=r.filter((_,j)=>j!==3).join('\t'),o=m.get(key);if(o)o[3]=+o[3]+ +r[3];else m.set(key,[...r])}return[...m.values()]} // целия проект — всички стаи, еднаквите детайли се събират
   const keep=scope;scope=sc||scope;try{const list=scope==='all'?P.cabinets:P.cabinets.filter(c=>c.id===sel);
   const S=P.settings;return rows(list).map(r=>{const m=mat(r.m),lb=mLbl(m),q=[r.type,fmt(r.L),fmt(r.Wd),r.n,...r.e.map(v=>v?S.edgeOn:S.edgeOff),lb!==m.name&&+m.t>0?`${lb} ${fmt(m.t)}`:lb];q.push(matGrain(m)?'шарка':'върти');if(r.note)q.push('','',String(r.note).replace(/[\t\r\n;]+/g,' ')); /* KRAFTCUT: материал, посока (шарка/върти), група, ред, коментар */if(withSz&&+m.sheetL>0&&+m.sheetW>0)q.push(`${Math.round(m.sheetL)}×${Math.round(m.sheetW)}`);return q})}finally{scope=keep}} /* размерът на плочата (от библиотеката) — за KRAFTCUT */
+function cncFronts(){ /* МДФ фронтовете за KRAFTCNC: по един ред на размер — име⇥височина⇥ширина⇥брой; фигурните отиват като правоъгълник */
+  const m=new Map();let fig=0;const add=(nm,w,h)=>{w=Math.round(w);h=Math.round(h);if(w<1||h<1)return;const key=h+'×'+w,o=m.get(key);if(o){o.n++;o.names.add(nm)}else m.set(key,{h,w,n:1,names:new Set([nm])})};
+  const one=()=>{const gDone=new Set();for(const k of P.cabinets){if(isAcc(k)||FRZ_FREE.includes(k.type))continue; /* само фронтовете на шкафовете — без завършващи страници, пълнежи, панели */let ps;try{ps=build(k).parts}catch(e){continue}const fz=k.fzG&&frezOf(k),R=fz&&(fz.model||/Рамка/.test(fz.mtype||''))?fzRect(k):null;
+    if(R&&!gDone.has(k.fzG)){gDone.add(k.fzG);add(k.name+' (общ фронт)',R.U1-R.U0,R.Z1-R.Z0)} /* обща фрезовка — фрезова се като един фронт */
+    for(const p of ps){if(!p.box||p.hidden||!isFront(p)||!mat(p.m).mdf)continue;if(R&&frezPart(k,p)&&frezWH(p)[2]==='y')continue;const[w,h]=frezWH(p);if(p.fp)fig++;add(k.name,w,h)}}};
+  if(nRooms()>1)for(let i=0;i<P.rooms.length;i++)withRoom(i,one);else one();
+  const rows=[...m.values()].sort((a,b)=>b.h-a.h||b.w-a.w).map(o=>{let nm=[...o.names].join(', ');if(nm.length>40)nm=nm.slice(0,38)+'…';return[nm.replace(/[\t\r\n]+/g,' '),o.h,o.w,o.n].join('\t')});return{text:rows.join('\n'),n:rows.length,fig}}
 function exportText(sc,withSz){return cutRows(sc,withSz).map(r=>r.join('\t')).join('\n')}
 function exportCSV(sc){const q=v=>/[;"\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
-  return '\ufeff'+[['Детайл','Дължина','Ширина','Брой','Кант дълга 1','Кант дълга 2','Кант къса 1','Кант къса 2','Материал','Шарка','Коментар'],...cutRows(sc).map(r=>[...r.slice(0,9),r[9]==='шарка'?'да':'не',r[12]||''])].map(r=>r.map(q).join(';')).join('\r\n')}
+  return '\ufeff'+[['Детайл','Дължина','Ширина','Брой','Кант дълга 1','Кант дълга 2','Кант къса 1','Кант къса 2','Материал','Посока','Група','Ред','Коментар'],...cutRows(sc).map(r=>[...r.slice(0,9),r[9]==='шарка'?'шарка':'върти','','',r[12]||''])] /* колоните като при „Копирай“ — уговорката с KRAFTCUT */.map(r=>r.map(q).join(';')).join('\r\n')}
 const OFFLINE=!window.claude; // инсталираната версия — файл на компютъра, без Claude
 function plainDownload(name,data){const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function saveFile(name,data){if(OFFLINE){plainDownload(name,data);toast('Запазено: '+name);return true}
@@ -2377,7 +2402,7 @@ function renderRoom(){
     <div id="wallsBox" style="grid-column:1/-1">${drawRoom?drawWallsHtml():wallsHtml()}</div>
     <p class="note" ${drawRoom?'hidden':''}>${P.room.open?'':'Последните стойности (в сиво) се смятат сами, за да се затвори стаята. '} Ъгъл 90 = нормален ъгъл, 270 = вдаден ъгъл, 135 = скосен. Чупките се местят и с мишката в плана.</p>
     <div class="sub">Стени и таван</div>
-    <label>Височина на стаята, мм<input id="rH" type="number" value="${P.room.h}"></label><label>Дебелина на стените, мм<input id="rT" type="number" value="${P.room.t}"></label>`;
+    <label>Височина на стаята, мм<input id="rH" type="number" value="${P.room.h}"></label><label>Дебелина на стените, мм<input id="rT" type="number" value="${P.room.t}"></label>`+ksNotesHtml();
   $('#roomForm').innerHTML=h;
   renderItems();
 }
@@ -4211,6 +4236,7 @@ function toggleCut(open){const m=$('#cutMenu');open=open??m.hidden;m.hidden=!ope
 $('#bCut').onclick=e=>{e.stopPropagation();toggleKit(false);toggleFile(false);toggleCut()};
 document.addEventListener('click',()=>{if(!$('#cutMenu').hidden)toggleCut(false)});
 $('#cutMenu').addEventListener('click',async e=>{e.stopPropagation();const b=e.target.closest('[data-cut]');if(!b)return;toggleCut(false);const a=b.dataset.cut;
+  if(a==='cnc-fronts'){const r=cncFronts();if(!r.n){toast('Няма МДФ фронтове');return}copyText(r.text,`Копирани ${r.n} размера фронтове — постави в KRAFTCNC`+(r.fig?` · ${r.fig} фигурни отиват като правоъгълник`:''));return}
   if(a==='copy-all'||a==='copy-cab'||a==='copy-room'){const t=exportText(a==='copy-all'?'proj':a==='copy-room'?'all':'cab',true);if(!t){toast('Няма детайли');return}copyText(t,'Копирано — постави в разкроя');return}
   if(!P.cabinets.length){toast('Няма детайли');return}
   const date=new Date().toISOString().slice(0,10);
@@ -4659,8 +4685,8 @@ $('#pjName').addEventListener('input',e=>{P.name=e.target.value;save()});
 $('#bProj').onclick=()=>{toggleFile(false);$('#pjName').value=P.name||'';$('#pjText').value=JSON.stringify(P,null,1);$('#pjNew').textContent='Нов празен проект';$('#pjNew').classList.remove('sure');open('#ovProj')};
 $('#pjCopy').onclick=()=>copyText($('#pjText').value,'Проектът е копиран');
 function afterLoad(){setTimeout(()=>{if(typeof markSaved==='function')markSaved()},0);migrate();snapSplash();snapAcc();sel=P.cabinets[0]?.id||null;selWall=null;save();renderList();renderEditor();renderTable();if(tab==='room')renderRoom();rebuild3D();renderPlan();fit();renderRoomTabs()}
-function loadProject(txt){try{const o=JSON.parse(txt);if(!o.cabinets||!o.materials||!o.room)throw 0;P=o;afterLoad();$('#ovProj').hidden=true;toast('Проектът е зареден')}
-  catch(e){toast('Текстът не е проект от тази програма')}}
+function loadProject(txt){try{const o=JSON.parse(txt);if(!o.cabinets||!o.materials||!o.room)throw 0;P=o;afterLoad();$('#ovProj').hidden=true;toast('Проектът е зареден');return true}
+  catch(e){toast('Текстът не е проект от тази програма');return false}} /* връща дали е заредил — при грешка проектът не се пипа */
 $('#pjLoad').onclick=()=>{projFH=null;curSet(null);loadProject($('#pjText').value)};
 $('#openFile').onchange=e=>{toggleFile(false);const f=e.target.files[0];if(!f)return;projFH=null;curSet(null);const r=new FileReader();r.onload=()=>loadProject(r.result);r.readAsText(f);e.target.value=''};
 $('#fPdf').onclick=()=>{toggleFile(false);savePDF()};
@@ -5269,10 +5295,17 @@ migrate();snapSplash();snapAcc();save();renderList();renderEditor();renderTable(
     $('#stRecent').onclick=async e=>{const b=e.target.closest('[data-rec]');if(!b)return;const o=l[+b.dataset.rec];
       try{if((await o.h.queryPermission({mode:'readwrite'}))!=='granted'&&(await o.h.requestPermission({mode:'readwrite'}))!=='granted')return;
         const t=await (await o.h.getFile()).text();loadProject(t);projFH=o.h;P.name=fStem(o.h.name);save();recentAdd(o.h);$('#bSaveSm').textContent=o.h.name;$('#ovStart').hidden=true}catch(err){toast('Файлът не е намерен — може да е преместен')}}}
-  if(FSA&&!projFH&&!P.example){let c=await curGet();if(c)try{await c.getFile()}catch(e){if(e&&e.name==='NotFoundError'){c=null;curSet(null)}}if(c&&!projFH){projFH=c;P.name=fStem(c.name);save();$('#bSaveSm').textContent=c.name;setTitle()}} /* продължаваш последния проект — дискетата записва пак в неговия файл, без да пита */
+  if(FSA&&!projFH&&!P.example&&!window._kpLaunched){let c=await curGet();if(c)try{await c.getFile()}catch(e){if(e&&e.name==='NotFoundError'){c=null;curSet(null)}}if(c&&!projFH&&!window._kpLaunched){ /* отворен с двоен клик — последният файл не се закача към него */projFH=c;P.name=fStem(c.name);save();$('#bSaveSm').textContent=c.name;setTitle()}} /* продължаваш последния проект — дискетата записва пак в неговия файл, без да пита */
   if(!window._kpLaunched)$('#ovStart').hidden=false})();
-if('launchQueue' in window)launchQueue.setConsumer(async lp=>{ /* двоен клик върху .kraft файл в папката — отваря проекта направо */
-  if(!lp.files||!lp.files.length)return;const h=lp.files[0];window._kpLaunched=true;
-  try{const t=await (await h.getFile()).text();loadProject(t);projFH=h;P.name=fStem(h.name);save();recentAdd(h);$('#bSaveSm').textContent=h.name;markSaved&&markSaved();$('#ovStart').hidden=true}catch(err){toast('Файлът не може да се отвори')}});
+/* отваряне на файл отвън (двоен клик, KRAFTPROJECT): h — файлова дръжка (getFile) или File; ext — '.kraft' / '.kspace'. Връща дали е отворил. */
+window.kraftOpen=async(h,ext)=>{try{if(!h)return false;const fh=typeof h.getFile==='function'?h:null,f=fh?await fh.getFile():h,nm=String((fh||f).name||f.name||'');
+    const e=String(ext||(/\.kspace(\.txt)?$/i.test(nm)?'.kspace':'.kraft')).toLowerCase(),t=await f.text();
+    if(e.includes('kspace')){window._kpLaunched=true;$('#ovStart').hidden=true;return importKspace(t)!==false} /* стаите се добавят към отворения проект; файлът на проекта не се сменя */
+    if(isDirty()&&!confirm(`Има незаписани промени в „${pName()||'текущия проект'}“. Да ги загубя ли и да отворя „${fStem(nm)||'файла'}“?`))return false;
+    if(!loadProject(t))return false; /* повреден файл — нищо не се сменя */
+    window._kpLaunched=true;projFH=fh;curSet(fh);if(fStem(nm))P.name=fStem(nm);save();if(fh)recentAdd(fh);$('#bSaveSm').textContent=fh?fh.name:'като файл на компютъра';markSaved();setTitle();$('#ovStart').hidden=true;return true}
+  catch(err){toast('Файлът не може да се отвори');return false}};
+if('launchQueue' in window)launchQueue.setConsumer(async lp=>{ /* двоен клик върху .kraft / .kspace файл в папката — отваря го направо */
+  if(!lp.files||!lp.files.length)return;window._kpLaunched=true;await window.kraftOpen(lp.files[0])});
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));</script></body></html>
