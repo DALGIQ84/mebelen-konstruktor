@@ -4686,7 +4686,7 @@ $('#bProj').onclick=()=>{toggleFile(false);$('#pjName').value=P.name||'';$('#pjT
 $('#pjCopy').onclick=()=>copyText($('#pjText').value,'Проектът е копиран');
 function afterLoad(){setTimeout(()=>{if(typeof markSaved==='function')markSaved()},0);migrate();snapSplash();snapAcc();sel=P.cabinets[0]?.id||null;selWall=null;save();renderList();renderEditor();renderTable();if(tab==='room')renderRoom();rebuild3D();renderPlan();fit();renderRoomTabs()}
 function loadProject(txt){let o;try{o=JSON.parse(txt)}catch(e){o=null}
-  if(!o||typeof o!=='object'||!Array.isArray(o.cabinets)||!Array.isArray(o.materials)||!o.room||typeof o.room!=='object'||!Array.isArray(o.room.pts)){toast('Текстът не е проект от тази програма');return false}
+  if(!o||typeof o!=='object'||!Array.isArray(o.cabinets)||!Array.isArray(o.materials)||!o.materials.length||!o.room||typeof o.room!=='object'||!Array.isArray(o.room.pts)||o.room.pts.length<2||!o.room.pts.every(q=>Array.isArray(q)&&q.length>=2&&isFinite(+q[0])&&isFinite(+q[1]))){ /* проверка преди смяната: шкафове и материали — списъци (материалите не празни), стаята — списък с точки */toast('Текстът не е проект от тази програма');return false}
   const keep=JSON.stringify(P),ks=typeof savedSnap!=='undefined'?savedSnap:null;
   try{P=o;afterLoad();$('#ovProj').hidden=true;toast('Проектът е зареден');return true}
   catch(e){try{P=JSON.parse(keep);afterLoad();setTimeout(()=>{savedSnap=ks},5)}catch(e2){} /* повреден файл — връща се отвореният проект, както си беше */
