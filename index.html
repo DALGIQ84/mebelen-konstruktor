@@ -5411,15 +5411,18 @@ async function tshOpen(){toast('Подготвям цеха — листовет
     TSH.front={};for(const k of P.cabinets){try{const f=cabFrontSvg(k);TSH.front[k.id]=await svgCanvas(f.s,f.vb,1400)}catch(e){}}
     const cabs=asmGroups().filter(o=>!isOnePart(o.k)).map((o,i)=>({c:tshPage(o),t:grpName(o.ks),sub:tBG(o.k),cab:true,ks:o.ks.map(k=>({id:k.id,name:k.name}))}));
     const out=[];let put=false;
-    for(const p of pg){const l=lab(p);if(/^шкафове \d/.test(l)){if(!put){out.push(...cabs);put=true}continue}out.push({c:p.c,t:l.charAt(0).toUpperCase()+l.slice(1)})}
+    const A1=asmGroups().filter(o=>isOnePart(o.k)),EX=(()=>{const r=[[]];let y=266;for(const k of extraList()){const n=cabRows(k).length,need=60+n*46;if(y+need>PGH-60&&y>300){r.push([]);y=266}y+=54+n*46+10;r.at(-1).push({id:k.id,name:k.name})}return r})(),kk=o=>o.ks.map(k=>({id:k.id,name:k.name}));let j1=0;
+    for(const p of pg){const l=lab(p);if(/^шкафове \d/.test(l)){if(!put){out.push(...cabs);put=true}continue}const q={c:p.c,t:l.charAt(0).toUpperCase()+l.slice(1)};
+      if(/^единични детайли/.test(l)){q.ks=A1.slice(j1*8,j1*8+8).flatMap(kk);q.av=true;j1++}else if(/^плотове и пълнежи/.test(l)){q.ks=EX.shift()||[];q.av=true}
+      out.push(q)}
     if(!put)out.push(...cabs);TSH.pages=out;TSH.pi=Math.min(TSH.pi,out.length-1)}
   catch(e){toast('Цехът не можа да се подготви: '+e.message);console.error(e);return}
   $('#tsh').style.display='flex';tshDraw()}
-function tshDraw(){const el=$('#tsh'),P0=TSH.pages,p=P0[TSH.pi],D=TSH.done,all=P0.flatMap(q=>q.ks||[]),nd=all.filter(k=>D[k.id]).length;
+function tshDraw(){const el=$('#tsh'),P0=TSH.pages,p=P0[TSH.pi],D=TSH.done,all=P0.filter(q=>!q.av).flatMap(q=>q.ks||[]),nd=all.filter(k=>D[k.id]).length,av=P0.filter(q=>q.av).flatMap(q=>q.ks||[]),na=av.filter(k=>D[k.id]).length;
   const st=q=>{if(!q.ks)return'';const n=q.ks.filter(k=>D[k.id]).length;return n===q.ks.length?' dn':n?' pt':''},mk=q=>{if(!q.ks)return'';const n=q.ks.filter(k=>D[k.id]).length;return n===q.ks.length?' ✓':n?` ${n}/${q.ks.length}`:''};
   const nav=P0.map((q,i)=>`<button class="tn${i===TSH.pi?' on':''}${q.cab?' cb':''}${st(q)}" data-tg="${i}"><b>${esc(q.t)}${mk(q)}</b>${q.sub?`<small>${esc(q.sub)}</small>`:''}</button>`).join('');
-  const dk=p&&p.ks?`<div class="tdn">${p.ks.map(k=>`<button class="tg${D[k.id]?' ok':''}" data-tdone="${k.id}">${D[k.id]?'✓ готов':'☐ готов'} · ${esc(k.name)}</button>`).join('')}</div>`:'';
-  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${esc(pName()||'проект')} · лист ${TSH.pi+1} от ${P0.length} · готови ${nd} от ${all.length} шкафа</span>${dk}<button data-tp="-1">← предишен</button><button data-tp="1">следващ →</button><button class="tx" data-tclose="1">✕ затвори</button></div>
+  const dk=p&&p.ks?`<div class="tdn">${p.ks.map(k=>`<button class="tg${D[k.id]?' ok':''}" data-tdone="${k.id}">${D[k.id]?'✓ '+(p.av?'наличен':'готов'):'☐ '+(p.av?'наличен':'готов')} · ${esc(k.name)}</button>`).join('')}</div>`:'';
+  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${esc(pName()||'проект')} · лист ${TSH.pi+1} от ${P0.length} · готови ${nd} от ${all.length} шкафа${av.length?` · налични ${na} от ${av.length} детайла`:''}</span>${dk}<button data-tp="-1">← предишен</button><button data-tp="1">следващ →</button><button class="tx" data-tclose="1">✕ затвори</button></div>
    <div class="tw2"><div class="ts">${nav}</div><div class="tp one">${p?`<img src="${p.c.toDataURL('image/jpeg',0.92)}">`:''}</div></div>`;
   const a=el.querySelector('.tn.on');if(a)a.scrollIntoView({block:'nearest'})}
 function tshGo(i){TSH.pi=Math.max(0,Math.min(TSH.pages.length-1,i));tshDraw()}
