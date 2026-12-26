@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.24 · Повреден .kraft файл вече не изпразва отворения проект</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.26 · Челата и вратите на долните шкафове — наравно с дъното</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1105,7 +1105,7 @@ function smartDoorGrp(k,out,a,i){ /* рафтовете зад нея не я р
   const S=P.settings,fu=+(S.drFuga??5),bq0=a.bk?out.find(q=>q.key===a.bk&&!q.hidden):null,bq=bq0&&!isSh(bq0)?bq0:null,r=pedCell(k,outS,+a.cx,bq?bq.box[5]+2:+a.cz);if(!r)return;
   const n=Math.max(1,a.n|0),tF=+mat(a.m||k.mf).t,d0=out.find(q=>q.kind==='door'&&!q.pl),yD=d0?d0.box[2]:Math.min(r.L.box[3],r.R.box[3])+S.doorGap,J=pedJoints(r,yD),fw=+(S.wDrFw??7),iL=r.L.box[3]>=yD-0.5,iR=r.R.box[3]>=yD-0.5,gl=iL?(iR?fw/2:fu):fu/2,gr=iR?(iL?fw/2:fu):fu/2,dw=(J.r-J.l-gl-gr-(n-1)*fu)/n,dh=J.t-J.b-fu; // вратата между две страници (вътрешна) — по-тясна от светлия отвор както вътрешното чекмедже
   splitDoors(out,i,J.l,J.r,J.b,J.t,fu);let c=0;
-  for(let j=0;j<n;j++){const x=J.l+gl+j*(dw+fu);out.push({name:'Врата',L:r1(dh),Wd:r1(dw),t:tF,m:a.m||k.mf,e:[1,1,1,1],box:[x,x+dw,yD,yD+tF,J.b+fu/2,J.t-fu/2],kind:'door',smart:true,key:'+#'+i+(c?'~'+c:''),added:true,grp:i});c++}}
+  for(let j=0;j<n;j++){const x=J.l+gl+j*(dw+fu);out.push({name:'Врата',L:r1(dh),Wd:r1(dw),t:tF,m:a.m||k.mf,e:[1,1,1,1],box:[x,x+dw,yD,yD+tF,J.b+fzB(k,fu),J.t-fu+fzB(k,fu)],kind:'door',smart:true,key:'+#'+i+(c?'~'+c:''),added:true,grp:i});c++}}
 function pedSideCell(k,ps,side,y,z,noSh){ /* секция, гледана отстрани (отляво/отдясно) — между рафтовете/дъното/тавана при тази страна */
   const lv=ps.filter(q=>!q.hidden&&q.box&&!['door','alu','glass','hw','appl','virt'].includes(q.kind)&&!q.pl);if(!lv.length)return null;
   const xs=side==='R'?Math.max(...lv.map(q=>q.box[1])):Math.min(...lv.map(q=>q.box[0])),zmin=Math.min(...lv.map(q=>q.box[4])),zmax=Math.max(...lv.map(q=>q.box[5]));
@@ -1136,7 +1136,7 @@ function smartDrawers(k,out,a,i){ // чекмеджета в секция (въ�
   const fx0=J.l+fu/2,fx1=J.r-fu/2;
   const dr=out.find(q=>q.kind==='door'&&!q.pl),yD0=dr?dr.box[2]:Math.min(r.L.box[3],r.R.box[3])+S.doorGap,yF=Math.min(r.L.box[3],r.R.box[3]);
   const hs=[...Array(n)].map((_,j)=>j<n-1?h:Jt-Jb-(n-1)*h);
-  hs.forEach((hh,j)=>{const z0=Jb+j*h;push('Чело',hh-fu,fx1-fx0,a.m||k.mf,[1,1,1,1],[fx0,fx1,yD0,yD0+tF,z0+fu/2,z0+hh-fu/2],'door')});
+  hs.forEach((hh,j)=>{const z0=Jb+j*h;push('Чело',hh-fu,fx1-fx0,a.m||k.mf,[1,1,1,1],[fx0,fx1,yD0,yD0+tF,z0+fzB(k,fu),z0+hh-fu+fzB(k,fu)],'door')});
   if(divT)push('Хоризонтален делител',r.x1-r.x0,yF,k.mc,[1,0,0,0],[r.x0,r.x1,0,yF,Jt-T/2,Jt+T/2],'');
   if(a.dv)for(let j=1;j<n;j++){const J=Jb+j*h;push('Хоризонтален делител',r.x1-r.x0,yF,k.mc,[1,0,0,0],[r.x0,r.x1,0,yF,J-T/2,J+T/2],'')} // делител между чекмеджетата — по средата на фугата
   splitDoors(out,i,fx0,fx1,Jb,Jt,fu); // вратите пред секцията — разделят се над/под чекмеджетата
@@ -1338,7 +1338,7 @@ function buildRaw(k){
     if(!noBack){add('Гръб',H-c-2*bi,W-2*bi,k.mb,[0,0,0,0],[bi,W-bi,-B,0,c+bi,H-bi],'back');add('Гръб',H-c-2*bi,aB-2*bi,k.mb,[0,0,0,0],[-B,0,bi,aB-bi,c+bi,H-bi],'back');add('Бленда (ъгъл, за гърбовете)',H-c-2*T,S.rail,k.mc,[1,0,0,0],[0,S.rail,0,T,c+T,H-T]);if(ns)warn.push(`В задния ъгъл има бленда ${S.rail} мм между дъното и тавана — рафтовете са с изрез ${S.rail} × ${T} мм там.`)}
     const dw=Math.floor(len-fu),a=[P1[0]+u[0]*fu/2,P1[1]+u[1]*fu/2],b2=[P2[0]-u[0]*fu/2,P2[1]-u[1]*fu/2],g0=S.doorGap,o=(v,d)=>[v[0]-nn[0]*d,v[1]-nn[1]*d],dpl=[o(a,g0+tF),o(b2,g0+tF),o(b2,g0),o(a,g0)]; // вратата е пред корпуса (страниците са с дебелината на вратата по-плитки)
     if(dw<150)warn.push('Вратата става по-тясна от 150 мм.');
-    add('Врата',H-c-fu,dw,k.mf,[1,1,1,1],[...bb(dpl),c+fu/2,H-fu/2],'door');parts.at(-1).pl=dpl;
+    add('Врата',H-c-fu,dw,k.mf,[1,1,1,1],[...bb(dpl),c+fzB(k,fu),H-fu+fzB(k,fu)],'door');parts.at(-1).pl=dpl;
     const r=v=>Math.round(v);
     warn.push(`Скосен ъглов: дъното и таванът — правоъгълник ${r(pb.xa)} × ${r(pb.yb)}, скосът е от ${r(pb.ya)} до ${r(pb.xb)} мм (диагонал ${r(pb.dg)}, кант по него)`+(psh?`; рафтовете — ${r(psh.xa)} × ${r(psh.yb)}, скос от ${r(psh.ya)} до ${r(psh.xb)} (диагонал ${r(psh.dg)})`:'')+`. Вратата е ${r(dw)} мм по диагонала.`);
     finishParts(k,parts);
@@ -1352,8 +1352,8 @@ function buildRaw(k){
     if(ns){const g=(H-c-2*T-ns*T)/(ns+1);if(g<60)warn.push('Рафтовете са твърде нагъсто.');for(let q=1;q<=ns;q++){const z=c+T+q*g+(q-1)*T;Lp('Рафт (Г-образен)',z,z+T,Sd,W-T-cl,aB-T-cl)}}
     if(!noBack){add('Гръб',H-c-2*bi,W-2*bi,k.mb,[0,0,0,0],[bi,W-bi,-B,0,c+bi,H-bi],'back');add('Гръб',H-c-2*bi,aB-2*bi,k.mb,[0,0,0,0],[-B,0,bi,aB-bi,c+bi,H-bi],'back');add('Бленда (ъгъл, за гърбовете)',H-c-2*T,S.rail,k.mc,[1,0,0,0],[0,S.rail,0,T,c+T,H-T]);if(ns)warn.push(`В задния ъгъл има бленда ${S.rail} мм между дъното и тавана — рафтовете са с изрез ${S.rail} × ${T} мм там.`)}
     const dh=H-c-fu,wA=W-D-fu,wB=aB-D-fu;if(Math.min(wA,wB)<100)warn.push('Вратите стават по-тесни от 100 мм.');
-    add('Врата',dh,wA,k.mf,[1,1,1,1],[D+fu/2,W-fu/2,Dk+S.doorGap,Dk+S.doorGap+tF,c+fu/2,H-fu/2],'door');
-    add('Врата',dh,wB,k.mf,[1,1,1,1],[Dk+S.doorGap,Dk+S.doorGap+tF,D+fu/2,aB-fu/2,c+fu/2,H-fu/2],'door');
+    add('Врата',dh,wA,k.mf,[1,1,1,1],[D+fu/2,W-fu/2,Dk+S.doorGap,Dk+S.doorGap+tF,c+fzB(k,fu),c+fzB(k,fu)+dh],'door');
+    add('Врата',dh,wB,k.mf,[1,1,1,1],[Dk+S.doorGap,Dk+S.doorGap+tF,D+fu/2,aB-fu/2,c+fzB(k,fu),c+fzB(k,fu)+dh],'door');
     const kn=Math.round((W-T-Dk)+(aB-T-Dk)+Math.SQRT2*0); // вътрешните ръбове на Г-то
     warn.push(`Дъното, таванът и рафтовете са Г-образни: в разкроя — правоъгълник ${Math.round(W-T)} × ${Math.round(aB-T)}, рамената са ${Math.round(Dk)} мм (рафтовете ${Math.round(Sd)}); кант по двата вътрешни ръба.`);
     finishParts(k,parts);
@@ -1546,13 +1546,13 @@ function buildRaw(k){
     finishParts(k,parts);return{parts,warn,Dk:y1};
   }
   if(k.type==='filler'){ // пълнеж: 1 бр., кантиран навсякъде, с надмярка — на монтажа се дорязва, отпадъкът става летва
-    const gn=golaNb(k),dh=gn?H-c-golaTopGap(gn):H-c-S.fuga,z0=gn?c:c+S.fuga/2,al=+(S.fillAllow??50),y0=Dk+S.doorGap; /* до шкаф с Gola — наравно с вратите му */
+    const gn=golaNb(k),dh=gn?H-c-golaTopGap(gn):H-c-S.fuga,z0=gn?c:c+fzB(k,S.fuga),al=+(S.fillAllow??50),y0=Dk+S.doorGap; /* до шкаф с Gola — наравно с вратите му */
     add('Пълнеж',dh,W+al,k.mf,[1,1,1,1],[0,W,y0,y0+tF,z0,z0+dh],'door');golaRun(add,gn,W,Dk,H,S,parts);if(gn)warn.push('Gola: пълнежът е наравно с вратите на съседа (горе − '+fmt(golaTopGap(gn))+' мм, долу наравно).');
     finishParts(k,parts);return{parts,warn,Dk};
   }
   if(k.type==='dw'){ // съдомиялна за вграждане: само врата, бленди и (по желание) цокъл
     if(W<300||H-c<300){warn.push('Размерите са твърде малки.');return{parts,warn,Dk}}
-    const gn=golaNb(k),dh=gn?H-c-golaTopGap(gn):H-c-S.fuga,z0=gn?c:c+S.fuga/2; /* до шкаф с Gola — като вратите му */
+    const gn=golaNb(k),dh=gn?H-c-golaTopGap(gn):H-c-S.fuga,z0=gn?c:c+fzB(k,S.fuga); /* до шкаф с Gola — като вратите му */
     add('Врата',dh,W-S.fuga,k.mf,[1,1,1,1],[S.fuga/2,W-S.fuga/2,Dk+S.doorGap,Dk+S.doorGap+tF,z0,z0+dh],'door');golaRun(add,gn,W,Dk,H,S,parts);if(gn&&k.gola&&k.golaCol){const pp=parts.findLast(q=>q.name==='Gola L профил');if(pp)pp.col=(GOLA_COL[k.golaCol]||GOLA_COL.alu)[1]}if(gn)warn.push('Gola: вратата на съдомиялната е като на съседите (горе − '+fmt(golaTopGap(gn))+' мм, долу наравно).');
     {const gl=gn&&golaL(gn),yF=Dk-S.rail-(gl?+S.golaLw||26:0),ys=gl?[yF,Math.round(yF/2),0]:[yF,0]; /* с Gola — 6 бленди горе (отпред зад профила, по средата, отзад), съдомиялната опира в тях */
     for(const y of ys)for(const z of[H-T,H-2*T])add('Бленда',W,S.rail,k.mc,[1,0,0,0],[0,W,y,y+S.rail,z,z+T])} // 4 бленди горе: по 2 една под друга отпред и отзад
@@ -1610,7 +1610,7 @@ function buildRaw(k){
   if(isOv){const h=Math.floor(H-c-gOv-(+k.ovenH||600)-S.fuga+1e-6); // чело = габарит без цокъл − фурна − фуга
     if(dTop-T<c+T+40)warn.push('Отворът за фурната е твърде висок — не остава място за чекмедже.');
     add('Делител',W-2*T,Dk-bIn,k.mc,[1,0,0,0],[T,W-T,bIn,Dk,dTop-T,dTop]);
-    if(h>=40)buildDrawers(k,{S,T,B,tF,W,H,D,c,Dk,bIn,Wi,add,warn,parts},{hs:[h],z1:gOv?c+h:c+S.fuga/2+h,zMax:dTop-T})}
+    if(h>=40)buildDrawers(k,{S,T,B,tF,W,H,D,c,Dk,bIn,Wi,add,warn,parts},{hs:[h],z1:gOv?c+h:c+fzB(k,S.fuga)+h,zMax:dTop-T})}
   let colA=0,colTop=0;
   if(isCol){ // колона над отделен долен шкаф: фурна (стъпва на дъното) · микровълнова · горна врата
     // зоните се мерят отпред от долния ръб на корпуса: фурна + микровълнова + горна зона = височината
@@ -1622,8 +1622,8 @@ function buildRaw(k){
     if(!isFr){apF('oven',a,b);if(mwH>0)apF('mw',b+T,top)} // делителят е в долния край на горната зона
     if(isFr){ // врати на хладилника: една или две (долна — фризер)
       const fd=(z0,h,nm)=>add(nm,h,W-S.fuga,k.mf,[1,1,1,1],[S.fuga/2,W-S.fuga/2,Dk+S.doorGap,Dk+S.doorGap+tF,z0,z0+h],'door');
-      if(false){const lo=clamp(+k.frLow||720,200,fH-200);fd(c+S.fuga/2,lo-S.fuga,'Врата хладилник');fd(c+lo+S.fuga/2,fH-lo-S.fuga,'Врата хладилник')}
-      else fd(c+S.fuga/2,fH-S.fuga,'Врата хладилник');
+      if(false){const lo=clamp(+k.frLow||720,200,fH-200);fd(c+fzB(k,S.fuga),lo-S.fuga,'Врата хладилник');fd(c+lo+fzB(k,S.fuga),fH-lo-S.fuga,'Врата хладилник')}
+      else fd(c+fzB(k,S.fuga),fH-S.fuga,'Врата хладилник');
       const clr=fH-2*T;if(clr<1770)warn.push(`Светло за хладилника ${fmt(clr)} мм — провери размера на нишата му.`)}
     const ctx={S,T,B,tF,W,H,D,c,Dk,bIn,Wi,add,warn},shelves=(z0,z1,cnt)=>{if(cnt<1)return;const g=(z1-z0-cnt*T)/(cnt+1);
       const cd=Dk-bIn-ds-20; // рафтът е с 20 мм по-плитък от делителя, отстъпен отпред
@@ -1646,13 +1646,13 @@ function buildRaw(k){
        add('Бленда ъгъл (дорязва се)',dh,fw+al,k.mf,[1,1,1,1],[L?xa2:xa2+S.fuga/2,L?xb2-S.fuga/2:xb2,Dk+S.doorGap,Dk+S.doorGap+tF,c,c+dh],'door');
        warn.push(`Gola ъгъл: бленда отпред в ъгъла ${fmt(dh)} × ${fmt(fw+al)} (видимо ${fmt(fw)} + ${fmt(al)} надмярка) — дорязва се на място, скрива празното до съседния шкаф.`)}}
     warn.push(`Gola ъгъл: мъртвото е вътрешно парче ${fmt(pw)} × ${fmt(ph)} (мъртво − ${fmt(T)}, стъпва на дъното, горе − профила ${fmt(Lh)}) + бленда ${fmt(pb)} мм на Г за пантите; L профилът се събира под 45° в ъгъла.`)}
-  else if(dW&&!k.deadOpen){const gL=isGola(k),dh=gL?H-c-golaTopGap(k):H-c-S.fuga,dz=gL?c:c+S.fuga/2,x=dS==='L'?0:W-dW; // мъртвото — без фуга в широчина (само във височина); Gola — колкото вратите
+  else if(dW&&!k.deadOpen){const gL=isGola(k),dh=gL?H-c-golaTopGap(k):H-c-S.fuga,dz=gL?c:c+fzB(k,S.fuga),x=dS==='L'?0:W-dW; // мъртвото — без фуга в широчина (само във височина); Gola — колкото вратите
     add('Мъртво лице',dh,dW,k.mf,[1,0,1,1],[x,x+dW,Dk+S.doorGap,Dk+S.doorGap+tF,dz,dz+dh],'door')}
   if(nd&&+k.lift>0&&!dW){const nl=Math.max(1,k.lift|0),lh=(H-c-nl*S.fuga)/nl; // повдигащи се врати — една над друга, на цялата ширина
     for(let i=0;i<nl;i++){const z=c+S.fuga/2+i*(lh+S.fuga);add('Врата повдигаща',lh,W-S.fuga,k.mf,[1,1,1,1],[S.fuga/2,W-S.fuga/2,Dk+S.doorGap,Dk+S.doorGap+tF,z,z+lh],'door')}}
   else if(nd){const dx0=dS==='L'?dW:0,dw=(W-dW-nd*S.fuga)/nd, dh=isGola(k)?H-c-golaTopGap(k):H-c-S.fuga;
     if(dw<100)warn.push('Вратите стават по-тесни от 100 мм.');
-    const dz0=isGola(k)?c:c+S.fuga/2;for(let i=0;i<nd;i++){const x=dx0+S.fuga/2+i*(dw+S.fuga); add('Врата',dh,dw,k.mf,[1,1,1,1],[x,x+dw,Dk+S.doorGap,Dk+S.doorGap+tF,dz0,dz0+dh],'door')}}
+    const dz0=isGola(k)?c:c+fzB(k,S.fuga);for(let i=0;i<nd;i++){const x=dx0+S.fuga/2+i*(dw+S.fuga); add('Врата',dh,dw,k.mf,[1,1,1,1],[x,x+dw,Dk+S.doorGap,Dk+S.doorGap+tF,dz0,dz0+dh],'door')}}
   if(isGola(k)){const Lw=+S.golaLw||26,Lh=+S.golaLh||56,Cw=+S.golaCw||26,Ch=+S.golaCh||73,sides=parts.filter(p=>/^Страница/.test(p.name)&&p.kind!=='drawer'),top=Math.max(...sides.map(p=>p.box[5]));
     const fr=parts.filter(p=>p.kind==='door'&&p.name==='Чело').sort((a,b)=>b.box[4]-a.box[4]),cs=[],gG=golaGaps(k);for(let i=0;i+1<fr.length;i++)if(gG[i])cs.push((fr[i].box[4]+fr[i+1].box[5])/2);
     const nt=golaL(k)?[{n:'L',w:Lw,z0:top-Lh,z1:top}]:[];for(const zc of cs)nt.push({n:'C',w:Cw,z0:zc-Ch/2,z1:zc+Ch/2});
@@ -1829,7 +1829,7 @@ function buildDrawers(k,{S,T,tF,W,H,c,Dk,bIn,Wi,add,warn,parts},ov){ // ov: че
   const bhSet=i=>k.bh&&k.bh[i]!=null&&k.bh[i]!==''&&+k.bh[i]>0; // своя височина за чекмеджето
   const bhDef=h=>+k.bhAll>0?+k.bhAll:Math.max(50,h-sl.hOff); // обща за всички или авто
   const bt=+mat(k.mx).t,bB=+mat(k.mxb).t;
-  const gl=!ov&&isGola(k);let z1=ov?ov.z1:gl&&gg?c+hs.reduce((a,b)=>a+b,0)+gg.reduce((a,b)=>a+b,0):H-S.fuga/2;const zTop=ov?ov.zMax:H-T;
+  const gl=!ov&&isGola(k);let z1=ov?ov.z1:gl&&gg?c+hs.reduce((a,b)=>a+b,0)+gg.reduce((a,b)=>a+b,0):H-S.fuga+fzB(k,S.fuga);const zTop=ov?ov.zMax:H-T;
   const nlOf=i=>{const v=+(k.nlA&&k.nlA[i])||0;if(!(v>0))return NL;if(v>room)warn.push(`Чекмедже ${i+1}: водач ${v} мм не се побира — в корпуса има ${Math.floor(room)} мм.`);return v}; /* водач за всяко чекмедже поотделно; празно — общият */
   hs.forEach((h,i)=>{
     const z0=z1-h;const NL=nlOf(i);
@@ -1992,6 +1992,7 @@ $('#tbl').addEventListener('click',e=>{const k=cab(sel);if(!k||scope!=='cab')ret
   k.edgeOv=k.edgeOv||{};if(sd&&k.edgeOv[nm]){k.edgeOv[nm+'|'+(sd==='L'?'R':'L')]=k.edgeOv[nm];delete k.edgeOv[nm]} /* старото общо → остава за другата страница */k.edgeOv[name]=ne;P.example=false;changed(false)});
 $('#tbl').addEventListener('change',e=>{const t=e.target.closest('input[data-note]');if(!t)return;const k=cab(sel);if(!k)return;pushUndo();const n=t.dataset.note,[nm,sd]=n.split('|'),v=t.value.trim();k.noteOv={...(k.noteOv||{})};if(v)k.noteOv[n]=v;else delete k.noteOv[n];if(sd&&k.noteOv[nm]&&!v){} P.example=false;changed(false)});
 /* ---------- Обков: панти, водачи, дръжки, Gola, механизми, крачета, лостове, плъзгащи системи, легла ---------- */
+const FZLOW=new Set(['doors','drawers','oven','dw','fridge','cornerL','filler','col']),fzB=(k,fu)=>!k.upper&&FZLOW.has(k.type||'doors')?0:fu/2; /* долните шкафове: вратите и челата — наравно с долната страна на дъното, цялата фуга е горе; горните — както досега */
 function hingeN(h){const R=String(P.settings.hwHinge||'900:2;1600:3;2200:4;5').split(/[;,]+/).map(x=>x.trim()).filter(Boolean);for(const r of R){const m=r.split(':');if(m.length<2)return +m[0]||2;if(h<=+m[0])return +m[1]||2}return 2}
 const NOLEG=new Set(['dbl','dw','wardrobe','nstand','bed','hboard','wpanel','wshelf','top','splash','filler','raster','ubottom','plinthRun','endPanel','ceilFill']);
 function hwList(cabs){const S=P.settings,M=new Map(),C=id=>String(S['hwC_'+id]||'').trim();
