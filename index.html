@@ -179,7 +179,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
       <button class="item" id="bSaveAs" hidden><span>Запази като…<kbd style="font-size:10px;opacity:.6;margin-left:6px">Ctrl+Shift+S</kbd></span><small>нов файл / друга папка</small></button>
       <div style="border-top:1px solid var(--line);margin:4px 0"></div>
       <button class="item" id="fPdf"><span>Работен PDF</span><small>3D, отгоре, стени, шкафове с детайлите</small></button>
-      <button class="item" id="fTseh"><span>Цех</span><small>работният PDF на монитора · две маси</small></button>
+      <button class="item" id="fTseh"><span>Цех</span><small>работният PDF на монитора · всеки шкаф на отделен лист</small></button>
       <button class="item" id="fInst"><span>План на точките</span><small>PDF за ВиК и ел.: стаята и точките, без шкафовете</small></button>
       <div style="border-top:1px solid var(--line);margin:4px 0"></div>
       <button class="item" id="fName"><span>Име на проекта / клиента</span><small id="fNameSm">излиза на картинките и в PDF-а</small></button>
@@ -5331,14 +5331,15 @@ if('launchQueue' in window)launchQueue.setConsumer(async lp=>{ /* двоен к�
 #tsh .tt span{font:600 15px 'IBM Plex Mono',monospace}#tsh .tv{display:flex;gap:4px;align-items:center;margin-left:auto}
 #tsh .tp{flex:1;min-height:0;display:flex;gap:8px;padding:6px 10px}#tsh .tp img{flex:1;min-width:0;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px}
 #tsh .te{flex:1;display:flex;align-items:center;justify-content:center;color:#9aa1a5}#tsh .tk{font-size:11px;color:#6c7478;padding:2px 10px 6px}
+
+#tsh .tw2{flex:1;min-height:0;display:flex}#tsh .ts{width:220px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:3px;border-right:1px solid #2c3134}
+#tsh .tn{text-align:left;display:flex;flex-direction:column;gap:1px}#tsh .tn small{font-size:11px;color:#9aa1a5}#tsh .tn.cb b{font-family:'IBM Plex Mono',monospace}
+#tsh .tn.on{background:#f59f00;color:#16191b;border-color:#f59f00}#tsh .tn.on small{color:#3b2a00}
 </style>
 <div id="tsh"></div>
 <script>
 /* ---------- Цех: работният PDF на монитора + две маси (проба, отделен линк) ---------- */
-const TSH={st:{},pages:[],cab:{},t:{1:null,2:null},view:'1',pi:0,on:false};
-function tshKey(){return 'tseh:'+(pName()||'проект')+':'+(P.ri|0)}
-function tshSave(){try{localStorage.setItem(tshKey(),JSON.stringify({st:TSH.st,t:TSH.t}))}catch(e){}}
-function tshLoad(){try{const o=JSON.parse(localStorage.getItem(tshKey())||'null');if(o){TSH.st=o.st||{};TSH.t=o.t||{1:null,2:null}}}catch(e){}}
+const TSH={pages:[],pi:0,on:false};
 /* мерките за дупчене — само от готовите детайли на шкафа */
 function tshDrill(k){const ps=build(k).parts.filter(p=>p.box),r={hinges:[],shelves:[],runners:[],note:[],side:null,shelfBoxes:[]};
   const sides=ps.filter(p=>/^Страница/.test(p.name)&&p.kind!=='drawer'&&!p.added);if(!sides.length)return r;
@@ -5381,11 +5382,11 @@ function tshBox(g,x,y,w,col,title,val){g.strokeStyle=col;g.lineWidth=3;g.strokeR
 function tshPage(o){const k=o.k,D=tshDrill(k);
   const{c,g}=pageBase(grpName(o.ks),`${tBG(k)} · ${k.W} × ${r1(k.H-k.c)} × ${k.D} мм${k.wall!==null?' · стена '+(k.wall+1):''}${o.ks.length>1?' · '+o.ks.length+' еднакви — бройките са за един':''} · мерките за дупчене са в мм`);
   g.fillStyle='#1a2227';g.font=`26px ${FF}`;g.fillText(fitText(g,[noteInfo(k),...(k.mech||[]).map(m=>'⚙ '+m.name)].filter(Boolean).join(' · '),PGW-160),80,228);
-  const top=260,bot=PGH-60,fw=760,sw=560;
+  const top=260,bot=PGH-60,sw=D.side?560:0,fw=D.side?760:760+590;
   const fc=TSH.front[k.id];if(fc){const sc=Math.min(fw/fc.width,(bot-top)/fc.height);g.drawImage(fc,80+(fw-fc.width*sc)/2,top+(bot-top-fc.height*sc)/2,fc.width*sc,fc.height*sc)}
   g.strokeStyle='#e3e8ea';g.lineWidth=2;g.strokeRect(80,top,fw,bot-top);g.fillStyle='#5a6870';g.font=`22px ${FF}`;g.fillText('отпред · пунктир — вътрешността',92,bot-14);
-  const sc2=tshSideCanvas(k,D,sw,bot-top);g.drawImage(sc2,80+fw+30,top);g.strokeRect(80+fw+30,top,sw,bot-top);g.fillText('лява страница · отвътре',92+fw+30,top+30);
-  let X=80+fw+30+sw+40,W=PGW-80-X,y=top;
+  if(sw){const sc2=tshSideCanvas(k,D,sw,bot-top);g.drawImage(sc2,80+fw+30,top);g.strokeRect(80+fw+30,top,sw,bot-top);g.fillText('лява страница · отвътре',92+fw+30,top+30)}
+  let X=80+fw+(sw?30+sw:0)+40,W=PGW-80-X,y=top;
   const seen=new Set();for(const hq of D.hinges){const key=hq.h+':'+hq.ps.map(p=>p.p).join(',');if(seen.has(key))continue;seen.add(key);const n=D.hinges.filter(z=>z.h+':'+z.ps.map(p=>p.p).join(',')===key).length;
     y=tshBox(g,X,y,W,'#c77800',`Панти · врата ${hq.h}${n>1?' × '+n:''} · от долния ръб на вратата${hq.ps.some(p=>p.mv)?' · преместени заради рафт':''}${hq.warn?' · ⚠ няма място':''}`,hq.ps.map(p=>p.p).join(' · '))}
   if(D.shelves.length)y=tshBox(g,X,y,W,'#b4472c','Рафтоносачи · от долния ръб на страницата',[...new Set(D.shelves.map(q=>q.v))].join(' · '));
@@ -5399,42 +5400,29 @@ function tshPage(o){const k=o.k,D=tshDrill(k);
     g.fillText(fmt(r.L),cx[2]-14,y);g.fillText(fmt(r.Wd),cx[3]-14,y);g.fillText(String(r.n),cx[4]-14,y);g.textAlign='left';g.save();g.translate(cx[4],y-fz);g.scale(fz/30,fz/30);drawEdge(g,0,0,r.e);g.restore();
     g.font=`${fz}px ${FF}`;g.fillText(fitText(g,mLbl(mat(r.m)),X+W-cx[5]),cx[5],y)});
   return c}
-async function tshOpen(){toast('Подготвям цеха — листовете на работния PDF…');TSH.on=true;tshLoad();
-  try{const pg=await exportSet();TSH.pages=pg;TSH.front={};for(const k of P.cabinets){try{const f=cabFrontSvg(k);TSH.front[k.id]=await svgCanvas(f.s,f.vb,1400)}catch(e){}}
-    TSH.groups=asmGroups().filter(o=>!isOnePart(o.k));TSH.cab={};TSH.list=[];
-    for(const o of TSH.groups){const pc=tshPage(o);for(const k of o.ks){TSH.cab[k.id]=pc;TSH.list.push(k)}}
-    for(const t of[1,2])if(TSH.t[t]&&!TSH.list.some(k=>k.id===TSH.t[t]))TSH.t[t]=null;
-    for(const t of[1,2])if(!TSH.t[t])tshTake(t)}
+async function tshOpen(){toast('Подготвям цеха — листовете на работния PDF…');TSH.on=true;
+  try{const pg=await exportSet(),pre=((pName()||'проект')+' - ').replace(/[\\/:*?"<>|]+/g,' ');
+    const lab=p=>p.name.replace(/\.png$/,'').slice(p.name.startsWith(pre)?pre.length:0).trim();
+    TSH.front={};for(const k of P.cabinets){try{const f=cabFrontSvg(k);TSH.front[k.id]=await svgCanvas(f.s,f.vb,1400)}catch(e){}}
+    const cabs=asmGroups().filter(o=>!isOnePart(o.k)).map((o,i)=>({c:tshPage(o),t:grpName(o.ks),sub:tBG(o.k),cab:true}));
+    const out=[];let put=false;
+    for(const p of pg){const l=lab(p);if(/^шкафове \d/.test(l)){if(!put){out.push(...cabs);put=true}continue}out.push({c:p.c,t:l.charAt(0).toUpperCase()+l.slice(1)})}
+    if(!put)out.push(...cabs);TSH.pages=out;TSH.pi=Math.min(TSH.pi,out.length-1)}
   catch(e){toast('Цехът не можа да се подготви: '+e.message);console.error(e);return}
   $('#tsh').style.display='flex';tshDraw()}
-function tshTake(t){const k=TSH.list.find(k=>!TSH.st[k.id]&&TSH.t[1]!==k.id&&TSH.t[2]!==k.id);TSH.t[t]=k?k.id:null;tshSave()}
-function tshDone(t){const id=TSH.t[t];if(!id)return;TSH.st[id]='d';const o=t==1?2:1;if(TSH.t[o]===id)tshTake(o);tshTake(t);tshDraw()}
-function tshHelp(t){const o=t==1?2:1;if(!TSH.t[o])return;TSH.t[t]=TSH.t[o];tshSave();tshDraw()}
-function tshSplit(){tshTake(2);tshDraw()}
-function tshNm(id){const k=P.cabinets.find(k=>k.id===id);return k?k.name:''}
-function tshDraw(){const el=$('#tsh'),L=TSH.list,dn=L.filter(k=>TSH.st[k.id]).length,both=TSH.t[1]&&TSH.t[1]===TSH.t[2];
-  const chip=k=>{const d=TSH.st[k.id],a=TSH.t[1]===k.id,b=TSH.t[2]===k.id;return `<button class="tc${d?' d':''}${a&&b?' ab':a?' a':b?' b':''}" data-tk="${k.id}">${esc(k.name)}${d?' ✓':a&&b?' · 1+2':a?' · М1':b?' · М2':''}</button>`};
-  const tb=t=>{const id=TSH.t[t],o=t==1?2:1;return `<div class="tt t${t}"><b>Маса ${t}</b> <span>${id?esc(tshNm(id)):'няма шкаф'}</span>${id?`<button data-td="${t}">Готов → следващ</button>`:''}${TSH.t[o]&&TSH.t[o]!==id?`<button data-th="${t}">Помогни на маса ${o}</button>`:''}${both&&t==2?`<button data-ts="1">Маса 2 взима друг</button>`:''}</div>`};
-  const v=TSH.view,img=c=>c?`<img src="${c.toDataURL('image/jpeg',0.92)}">`:`<div class="te">няма шкаф</div>`;
-  let main='';
-  if(v==='pdf'){const p=TSH.pages[TSH.pi];main=`<div class="tp one">${img(p&&p.c)}</div>`}
-  else if(v==='3'&&!both)main=`<div class="tp two">${img(TSH.cab[TSH.t[1]])}${img(TSH.cab[TSH.t[2]])}</div>`;
-  else{const t=v==='2'&&!both?2:1,id=TSH.t[t];main=`<div class="tp one">${img(TSH.cab[id])}</div>`}
-  const k=P.cabinets.find(q=>q.id===TSH.t[v==='2'?2:1]);
-  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${dn} от ${L.length} готови</span><div class="tq">${L.map(chip).join('')}</div><button class="tx" data-tclose="1">✕</button></div>
-   <div class="tb2">${tb(1)}${tb(2)}<div class="tv">${[['1','Маса 1'],['2','Маса 2'],['3','Двете'],['pdf','Целият PDF']].map(([a,b])=>`<button class="${v===a?'on':''}" data-tv="${a}">${b}</button>`).join('')}${v==='pdf'?`<button data-tp="-1">←</button><span class="tm">${TSH.pi+1} / ${TSH.pages.length} · ${esc(TSH.pages[TSH.pi]?.name||'')}</span><button data-tp="1">→</button>`:k&&k.wall!=null?`<button data-tw="${k.wall}">Стена ${k.wall+1}</button>`:''}<button data-treset="1" title="Започни отначало">↺</button></div></div>${main}
-   <div class="tk">клавиши: 1 · 2 · 3 — маса 1 / маса 2 / двете · 0 — целият PDF · ← → листовете · Enter — „Готов“ на показаната маса</div>`}
+function tshDraw(){const el=$('#tsh'),P0=TSH.pages,p=P0[TSH.pi];
+  const nav=P0.map((q,i)=>`<button class="tn${i===TSH.pi?' on':''}${q.cab?' cb':''}" data-tg="${i}"><b>${esc(q.t)}</b>${q.sub?`<small>${esc(q.sub)}</small>`:''}</button>`).join('');
+  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${esc(pName()||'проект')} · лист ${TSH.pi+1} от ${P0.length}</span><button data-tp="-1">← предишен</button><button data-tp="1">следващ →</button><button class="tx" data-tclose="1">✕ затвори</button></div>
+   <div class="tw2"><div class="ts">${nav}</div><div class="tp one">${p?`<img src="${p.c.toDataURL('image/jpeg',0.92)}">`:''}</div></div>`;
+  const a=el.querySelector('.tn.on');if(a)a.scrollIntoView({block:'nearest'})}
+function tshGo(i){TSH.pi=Math.max(0,Math.min(TSH.pages.length-1,i));tshDraw()}
 function tshKeys(e){if(!TSH.on||$('#tsh').style.display==='none')return;const k=e.key;
-  if(k==='1'||k==='2'||k==='3')TSH.view=k;else if(k==='0')TSH.view='pdf';else if(k==='ArrowRight'||k==='ArrowLeft'){TSH.view='pdf';TSH.pi=Math.max(0,Math.min(TSH.pages.length-1,TSH.pi+(k==='ArrowRight'?1:-1)))}
-  else if(k==='Enter'&&TSH.view!=='pdf'&&TSH.view!=='3'){tshDone(TSH.view==='2'?2:1);return}else if(k==='Escape'){$('#tsh').style.display='none';TSH.on=false;return}else return;e.preventDefault();tshDraw()}
+  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){tshGo(TSH.pi+1)}else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){tshGo(TSH.pi-1)}
+  else if(k==='Home')tshGo(0);else if(k==='End')tshGo(TSH.pages.length-1);else if(k==='Escape'){$('#tsh').style.display='none';TSH.on=false}else return;e.preventDefault()}
 document.addEventListener('keydown',tshKeys);
 document.addEventListener('click',e=>{const b=e.target.closest('#tsh button');if(!b)return;const d=b.dataset;
   if(d.tclose){$('#tsh').style.display='none';TSH.on=false;return}
-  if(d.td)tshDone(+d.td);else if(d.th)tshHelp(+d.th);else if(d.ts)tshSplit();else if(d.tv)TSH.view=d.tv;else if(d.tp){TSH.pi=Math.max(0,Math.min(TSH.pages.length-1,TSH.pi+(+d.tp)))}
-  else if(d.tw!=null){const i=TSH.pages.findIndex(p=>/стена /.test(p.name)&&new RegExp('стена '+(+d.tw+1)+'($|[^0-9])').test(p.name));if(i>=0){TSH.pi=i;TSH.view='pdf'}}
-  else if(d.tk){const id=d.tk;if(TSH.st[id]){delete TSH.st[id]}else{const t=TSH.view==='2'?2:1;TSH.t[t]=id}tshSave()}
-  else if(d.treset){if(!confirm('Да започнем ли отначало — всички шкафове стават несглобени?'))return;TSH.st={};TSH.t={1:null,2:null};tshTake(1);tshTake(2)}
-  tshDraw()});
+  if(d.tp)tshGo(TSH.pi+(+d.tp));else if(d.tg!=null)tshGo(+d.tg)});
 $('#fTseh').onclick=()=>{toggleFile(false);tshOpen()};
 
 </script>
