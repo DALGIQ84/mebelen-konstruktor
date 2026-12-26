@@ -5334,12 +5334,17 @@ if('launchQueue' in window)launchQueue.setConsumer(async lp=>{ /* двоен к�
 
 #tsh .tw2{flex:1;min-height:0;display:flex}#tsh .ts{width:220px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:3px;border-right:1px solid #2c3134}
 #tsh .tn{text-align:left;display:flex;flex-direction:column;gap:1px}#tsh .tn small{font-size:11px;color:#9aa1a5}#tsh .tn.cb b{font-family:'IBM Plex Mono',monospace}
+#tsh .tdn{display:flex;gap:6px;flex-wrap:wrap}#tsh .tg{font-size:15px;padding:7px 14px;font-weight:600}#tsh .tg.ok{background:#1D9E75;border-color:#1D9E75;color:#fff}
+#tsh .tn.dn{background:#0F6E56;border-color:#0F6E56;color:#E1F5EE}#tsh .tn.dn small{color:#9FE1CB}#tsh .tn.pt{border-color:#1D9E75}
 #tsh .tn.on{background:#f59f00;color:#16191b;border-color:#f59f00}#tsh .tn.on small{color:#3b2a00}
 </style>
 <div id="tsh"></div>
 <script>
 /* ---------- Цех: работният PDF на монитора + две маси (проба, отделен линк) ---------- */
-const TSH={pages:[],pi:0,on:false};
+const TSH={pages:[],pi:0,on:false,done:{}};
+const tshKey=()=>'tseh:'+(pName()||'проект')+':'+(P.ri|0);
+function tshLoad(){try{TSH.done=JSON.parse(localStorage.getItem(tshKey())||'{}')||{}}catch(e){TSH.done={}}}
+function tshSave(){try{localStorage.setItem(tshKey(),JSON.stringify(TSH.done))}catch(e){}}
 /* мерките за дупчене — само от готовите детайли на шкафа */
 function tshDrill(k){const ps=build(k).parts.filter(p=>p.box),r={hinges:[],shelves:[],runners:[],note:[],side:null,shelfBoxes:[]};
   const sides=ps.filter(p=>/^Страница/.test(p.name)&&p.kind!=='drawer'&&!p.added);if(!sides.length)return r;
@@ -5400,19 +5405,21 @@ function tshPage(o){const k=o.k,D=tshDrill(k);
     g.fillText(fmt(r.L),cx[2]-14,y);g.fillText(fmt(r.Wd),cx[3]-14,y);g.fillText(String(r.n),cx[4]-14,y);g.textAlign='left';g.save();g.translate(cx[4],y-fz);g.scale(fz/30,fz/30);drawEdge(g,0,0,r.e);g.restore();
     g.font=`${fz}px ${FF}`;g.fillText(fitText(g,mLbl(mat(r.m)),X+W-cx[5]),cx[5],y)});
   return c}
-async function tshOpen(){toast('Подготвям цеха — листовете на работния PDF…');TSH.on=true;
+async function tshOpen(){toast('Подготвям цеха — листовете на работния PDF…');TSH.on=true;tshLoad();
   try{const pg=await exportSet(),pre=((pName()||'проект')+' - ').replace(/[\\/:*?"<>|]+/g,' ');
     const lab=p=>p.name.replace(/\.png$/,'').slice(p.name.startsWith(pre)?pre.length:0).trim();
     TSH.front={};for(const k of P.cabinets){try{const f=cabFrontSvg(k);TSH.front[k.id]=await svgCanvas(f.s,f.vb,1400)}catch(e){}}
-    const cabs=asmGroups().filter(o=>!isOnePart(o.k)).map((o,i)=>({c:tshPage(o),t:grpName(o.ks),sub:tBG(o.k),cab:true}));
+    const cabs=asmGroups().filter(o=>!isOnePart(o.k)).map((o,i)=>({c:tshPage(o),t:grpName(o.ks),sub:tBG(o.k),cab:true,ks:o.ks.map(k=>({id:k.id,name:k.name}))}));
     const out=[];let put=false;
     for(const p of pg){const l=lab(p);if(/^шкафове \d/.test(l)){if(!put){out.push(...cabs);put=true}continue}out.push({c:p.c,t:l.charAt(0).toUpperCase()+l.slice(1)})}
     if(!put)out.push(...cabs);TSH.pages=out;TSH.pi=Math.min(TSH.pi,out.length-1)}
   catch(e){toast('Цехът не можа да се подготви: '+e.message);console.error(e);return}
   $('#tsh').style.display='flex';tshDraw()}
-function tshDraw(){const el=$('#tsh'),P0=TSH.pages,p=P0[TSH.pi];
-  const nav=P0.map((q,i)=>`<button class="tn${i===TSH.pi?' on':''}${q.cab?' cb':''}" data-tg="${i}"><b>${esc(q.t)}</b>${q.sub?`<small>${esc(q.sub)}</small>`:''}</button>`).join('');
-  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${esc(pName()||'проект')} · лист ${TSH.pi+1} от ${P0.length}</span><button data-tp="-1">← предишен</button><button data-tp="1">следващ →</button><button class="tx" data-tclose="1">✕ затвори</button></div>
+function tshDraw(){const el=$('#tsh'),P0=TSH.pages,p=P0[TSH.pi],D=TSH.done,all=P0.flatMap(q=>q.ks||[]),nd=all.filter(k=>D[k.id]).length;
+  const st=q=>{if(!q.ks)return'';const n=q.ks.filter(k=>D[k.id]).length;return n===q.ks.length?' dn':n?' pt':''},mk=q=>{if(!q.ks)return'';const n=q.ks.filter(k=>D[k.id]).length;return n===q.ks.length?' ✓':n?` ${n}/${q.ks.length}`:''};
+  const nav=P0.map((q,i)=>`<button class="tn${i===TSH.pi?' on':''}${q.cab?' cb':''}${st(q)}" data-tg="${i}"><b>${esc(q.t)}${mk(q)}</b>${q.sub?`<small>${esc(q.sub)}</small>`:''}</button>`).join('');
+  const dk=p&&p.ks?`<div class="tdn">${p.ks.map(k=>`<button class="tg${D[k.id]?' ok':''}" data-tdone="${k.id}">${D[k.id]?'✓ готов':'☐ готов'} · ${esc(k.name)}</button>`).join('')}</div>`:'';
+  el.innerHTML=`<div class="tb"><b class="tl">Цех</b><span class="tm">${esc(pName()||'проект')} · лист ${TSH.pi+1} от ${P0.length} · готови ${nd} от ${all.length} шкафа</span>${dk}<button data-tp="-1">← предишен</button><button data-tp="1">следващ →</button><button class="tx" data-tclose="1">✕ затвори</button></div>
    <div class="tw2"><div class="ts">${nav}</div><div class="tp one">${p?`<img src="${p.c.toDataURL('image/jpeg',0.92)}">`:''}</div></div>`;
   const a=el.querySelector('.tn.on');if(a)a.scrollIntoView({block:'nearest'})}
 function tshGo(i){TSH.pi=Math.max(0,Math.min(TSH.pages.length-1,i));tshDraw()}
@@ -5422,6 +5429,7 @@ function tshKeys(e){if(!TSH.on||$('#tsh').style.display==='none')return;const k=
 document.addEventListener('keydown',tshKeys);
 document.addEventListener('click',e=>{const b=e.target.closest('#tsh button');if(!b)return;const d=b.dataset;
   if(d.tclose){$('#tsh').style.display='none';TSH.on=false;return}
+  if(d.tdone){if(TSH.done[d.tdone])delete TSH.done[d.tdone];else TSH.done[d.tdone]=1;tshSave();tshDraw();return}
   if(d.tp)tshGo(TSH.pi+(+d.tp));else if(d.tg!=null)tshGo(+d.tg)});
 $('#fTseh').onclick=()=>{toggleFile(false);tshOpen()};
 
