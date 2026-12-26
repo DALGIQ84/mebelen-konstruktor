@@ -169,7 +169,7 @@ textarea{width:100%;min-height:150px;font-family:var(--f-mono);font-size:12px;ba
 </style>
 
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.26 · Челата и вратите на долните шкафове — наравно с дъното</span></small></div>
+  <div class="brand"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect width="64" height="64" rx="12" fill="#ffffff"/><path d="M20 12 V52 M24 32 L44 12 M25 33 L45 52" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round"/><path d="M24 32 L44 12" stroke="#e3a21a" stroke-width="6" stroke-linecap="round"/></svg>KRAFT<span style="color:#e3a21a">PLAN</span><b id="hdProj" style="margin-left:10px;font-size:15px;color:#e3a21a"></b><small>шкафове · стая · детайли за разкрой · <span id="appVer">версия 2026.12.26 · Телескопични: кутията на 20 мм над челото, най-долната на 40 мм</span></small></div>
   <div class="dd"><button class="btn" id="bFile" aria-haspopup="true" aria-expanded="false">Файл ▾</button>
     <div class="ddm" id="fileMenu" hidden>
       <button class="item" id="fNew"><span>Нов проект</span><small>празна стая 3600 × 3000</small></button>
@@ -1845,7 +1845,7 @@ function buildDrawers(k,{S,T,tF,W,H,c,Dk,bIn,Wi,add,warn,parts},ov){ // ov: че
           BH=nIn?(bhSet(i)?+k.bh[i]:BH0-nIn*ifh-nIn*IG):BH0;if(!nIn&&BH0>h-5)warn.push(`Кутия ${i+1} е по-висока от челото си.`);
         if(nIn&&BH<40)warn.push(`Чекмедже ${i+1}: няма място за ${nIn} вътрешни — главната кутия става ${Math.round(BH)} мм.`);
         const BW=Wi-sl.clear,BL=NL-(+sl.lenDed||0),x0=(W-BW)/2,x1=x0+BW,y0=Dk-BL;
-        const under=sl.bottom!=='groove',zb=Math.min(Math.max(c+T+5,z0+(h-BH0)/2-(under?bB:0)),zTop-BH0-bB), /* мястото е за цялата височина — с вътрешните */zs=under?zb+bB:zb;if(ov&&zs+BH>zTop)warn.push('Кутията на чекмеджето не влиза под делителя — намали височината ѝ.');
+        const under=sl.bottom!=='groove',zR=sl.kind==='side'?z0+(i===hs.length-1?40:20):z0+(h-BH0)/2-(under?bB:0),zb=Math.min(Math.max(c+T+5,zR),zTop-BH0-bB), /* телескопични: кутията — на 20 мм над долния ръб на челото, най-долната — на 40 мм */ /* мястото е за цялата височина — с вътрешните */zs=under?zb+bB:zb;if(ov&&zs+BH>zTop)warn.push('Кутията на чекмеджето не влиза под делителя — намали височината ѝ.');
         add('Страница чекм.',BL,BH,k.mx,[1,0,0,0],[x0,x0+bt,y0,Dk,zs,zs+BH],'drawer');parts.at(-1).slL=BL+(+sl.lenDed||0);
         add('Страница чекм.',BL,BH,k.mx,[1,0,0,0],[x1-bt,x1,y0,Dk,zs,zs+BH],'drawer');parts.at(-1).slL=BL+(+sl.lenDed||0);
         const rz=sl.bottom==='groove'?+(sl.fbRaise??(sl.kind==='under'?10:0))||0:0,fbD=sl.bottom==='groove'?rz+bB:0; // предна/задна стъпват върху дъното
